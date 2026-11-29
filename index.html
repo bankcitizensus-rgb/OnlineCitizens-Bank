@@ -1,0 +1,3922 @@
+<!DOCTYPE html>
+<!-- Citizens Bank banking application. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Citizens Bank" />
+  <meta name="theme-color" content="#006B41" id="theme-color-meta" />
+  <title>Citizens Bank</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23006B41'/%3E%3Cpath d='M44 64l24 68h14l14-42 14 42h14l24-68h-18l-14 44-14-44H84L70 108 56 64H44z' fill='%23fff'/%3E%3Ccircle cx='144' cy='52' r='10' fill='%2334D399'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --brand: #006B41;
+      --brand-dark: #005130;
+      --brand-light: #008A54;
+      --mint: #10B981;
+      --mint-soft: rgba(16, 185, 129, 0.14);
+      --zelle: #6D1ED4;
+      --zelle-soft: rgba(109, 30, 212, 0.12);
+
+      --bg: #F2F6F4;
+      --surface: #FFFFFF;
+      --surface-2: #F7FAF8;
+      --surface-elevated: #FFFFFF;
+      --border: rgba(15, 35, 25, 0.08);
+      --text: #0C1F17;
+      --text-secondary: #53685E;
+      --text-muted: #7F948A;
+
+      --positive: #059669;
+      --positive-bg: rgba(5, 150, 105, 0.12);
+      --warning: #D97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --danger: #DC2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --shadow-sm: 0 2px 10px rgba(8, 32, 20, 0.04);
+      --shadow-md: 0 8px 24px rgba(8, 32, 20, 0.08);
+      --shadow-lg: 0 18px 40px rgba(8, 32, 20, 0.14);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-scale: 1;
+      --ease-native: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #08110D;
+      --surface: #111D18;
+      --surface-2: #17261F;
+      --surface-elevated: #1A2B23;
+      --border: rgba(235, 255, 245, 0.09);
+      --text: #F2F7F4;
+      --text-secondary: #A1B5AB;
+      --text-muted: #6C8277;
+
+      --mint-soft: rgba(16, 185, 129, 0.18);
+      --zelle-soft: rgba(139, 92, 246, 0.2);
+      --positive: #34D399;
+      --positive-bg: rgba(52, 211, 153, 0.16);
+      --warning: #FBBF24;
+      --warning-bg: rgba(251, 191, 36, 0.16);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, 0.16);
+
+      --nav-bg: rgba(17, 29, 24, 0.88);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.52);
+    }
+
+    [data-font="large"] { --font-scale: 1.09; }
+    [data-font="xlarge"] { --font-scale: 1.18; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+      user-select: text;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Root Shell */
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Left Navigation Drawer */
+    #drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(3, 18, 12, 0.48);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s var(--ease-native), visibility 0.28s;
+    }
+    #drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #side-drawer {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 71;
+      width: min(100vw, 423px);
+      height: 100dvh;
+      padding: calc(var(--safe-top) + 4px) 28px calc(var(--safe-bottom) + 10px) 42px;
+      background: #35664F;
+      color: #FFFFFF;
+      transform: translateX(-102%);
+      transition: transform 0.34s var(--ease-native);
+      box-shadow: 16px 0 42px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    #side-drawer.open { transform: translateX(0); }
+    .drawer-nav {
+      display: grid;
+      grid-template-rows: repeat(9, minmax(78px, 1fr));
+      flex: 1;
+      min-height: min-content;
+    }
+    .drawer-item {
+      width: 100%;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      padding: 8px 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #FFFFFF;
+      text-align: left;
+      font: inherit;
+      font-size: 1.28rem;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.18s ease, transform 0.14s var(--ease-native), opacity 0.18s ease;
+    }
+    .drawer-item svg {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      stroke: currentColor;
+    }
+    .drawer-item:hover { background: rgba(255, 255, 255, 0.08); }
+    .drawer-item:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.14); }
+    .drawer-item:focus-visible, .drawer-trigger:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.9);
+      outline-offset: 3px;
+    }
+    body.drawer-open { overflow: hidden; }
+    @media (max-height: 760px) {
+      #side-drawer { padding-top: calc(var(--safe-top) + 2px); }
+      .drawer-nav { grid-template-rows: repeat(9, minmax(68px, 1fr)); }
+      .drawer-item { min-height: 68px; }
+    }
+    @media (min-width: 700px) {
+      #side-drawer { width: min(82vw, 390px); }
+    }
+
+    /* Splash & Auth Overlays */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: linear-gradient(155deg, #00472B 0%, #006B41 55%, #008550 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: opacity 0.45s var(--ease-native), transform 0.45s var(--ease-native);
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+      animation: pulseLogo 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: linear-gradient(170deg, #004E2F 0%, #006B41 42%, var(--bg) 42.2%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 28px) 22px calc(var(--safe-bottom) + 24px);
+      transition: transform 0.45s var(--ease-native), opacity 0.35s ease;
+    }
+    #lock-screen.unlocked {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .lock-card {
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      max-height: min(72dvh, 680px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .auth-view[hidden], .auth-message[hidden], .auth-loading[hidden] { display: none; }
+    .auth-view { animation: authEnter 0.26s var(--ease-spring); }
+    @keyframes authEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-heading { margin-bottom: 16px; }
+    .auth-heading h2 { font-size: 1.18rem; font-weight: 800; }
+    .auth-heading p { margin-top: 4px; }
+    .auth-field { margin-bottom: 13px; }
+    .auth-field label { display: block; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+    .auth-password-wrap { position: relative; }
+    .auth-password-wrap .input { padding-right: 50px; }
+    .auth-password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .auth-inline-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 3px 0 15px; }
+    .auth-link { border: 0; padding: 4px 0; background: none; color: var(--brand); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .auth-message { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--danger-bg); color: var(--danger); font-size: 0.82rem; line-height: 1.4; }
+    .auth-message.success { background: var(--positive-bg); color: var(--positive); }
+    .auth-mode-notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text-secondary); font-size: 0.72rem; line-height: 1.4; }
+    #auth-config-warning[hidden] { display: none; }
+    .auth-loading { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .auth-loading-title { display: flex; align-items: center; gap: 9px; font-size: 0.85rem; font-weight: 700; }
+    .auth-spinner { width: 17px; height: 17px; flex: 0 0 17px; border: 2px solid var(--mint-soft); border-top-color: var(--brand); border-radius: 50%; animation: authSpin 0.7s linear infinite; }
+    @keyframes authSpin { to { transform: rotate(360deg); } }
+    .auth-stage-list { display: grid; gap: 6px; margin: 10px 0 0 26px; padding: 0; list-style: none; }
+    .auth-stage-list li { color: var(--text-muted); font-size: 0.75rem; }
+    .auth-stage-list li.active { color: var(--brand); font-weight: 700; }
+    .auth-stage-list li.complete { color: var(--positive); }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-view { animation-duration: 1ms; }
+      .auth-spinner { animation-duration: 1.5s; }
+    }
+
+    /* Main Viewport & Tab Views */
+    #main-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .tab-page {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(88px + var(--safe-bottom));
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-native), transform 0.28s var(--ease-native);
+    }
+    .tab-page.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    /* Top Native Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(var(--safe-top) + 12px) 18px 12px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .top-bar.scrolled {
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-header-hero {
+      background: linear-gradient(145deg, #005533 0%, #006B41 65%, #00824F 100%);
+      color: #FFFFFF;
+      padding: calc(var(--safe-top) + 14px) 18px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-header-hero::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -40px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Icon Buttons & Press Physics */
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s var(--ease-native), background 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .icon-btn.glass {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      box-shadow: none;
+      backdrop-filter: blur(10px);
+    }
+    .icon-btn:active, .pressable:active {
+      transform: scale(0.95);
+    }
+    .badge-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 1.5px solid var(--brand);
+    }
+
+    /* Cards & Layout */
+    .section {
+      padding: 16px 16px 0;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s var(--ease-native), background 0.2s ease;
+    }
+    .card + .card {
+      margin-top: 12px;
+    }
+
+    /* Quick Actions Horizontal Strip */
+    .quick-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 16px 16px 6px;
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+    .quick-action {
+      flex: 0 0 auto;
+      min-width: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .quick-action-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      color: var(--brand);
+      transition: transform 0.15s var(--ease-native);
+    }
+    .quick-action:active .quick-action-circle {
+      transform: scale(0.92);
+    }
+    .quick-action-circle.zelle { color: var(--zelle); background: var(--zelle-soft); border-color: transparent; }
+    .quick-action-circle.wizi { background: linear-gradient(135deg, #006B41, #10B981); color: #fff; border: none; }
+
+    /* Account Row */
+    .account-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-native);
+    }
+    .account-card:active { transform: scale(0.98); }
+    .account-card + .account-card { margin-top: 10px; }
+
+    .acct-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--mint-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .acct-icon { color: var(--mint); }
+
+    /* Bottom Navigation */
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+    }
+    .nav-item {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.18s ease, transform 0.14s var(--ease-native);
+    }
+    .nav-item.active {
+      color: var(--brand);
+    }
+    [data-theme="dark"] .nav-item.active {
+      color: var(--mint);
+    }
+    .nav-item:active {
+      transform: scale(0.92);
+    }
+    .nav-pill {
+      padding: 4px 14px;
+      border-radius: 99px;
+      transition: background 0.2s ease;
+    }
+    .nav-item.active .nav-pill {
+      background: var(--mint-soft);
+    }
+
+    /* Native Push Sub-Screens */
+    #subscreen-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .subscreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.34s var(--ease-native);
+      pointer-events: auto;
+      box-shadow: -12px 0 32px rgba(0,0,0,0.15);
+    }
+    .subscreen.open {
+      transform: translateX(0);
+    }
+    .subscreen-header {
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .subscreen-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(32px + var(--safe-bottom));
+    }
+
+    /* Native Bottom Sheet Modal */
+    #sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 15, 10, 0.5);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    #sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 130;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.34s var(--ease-native);
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+    #bottom-sheet.open {
+      transform: translateY(0);
+    }
+    #bottom-sheet.restriction-sheet {
+      left: 50%;
+      right: auto;
+      bottom: 50%;
+      width: min(620px, calc(100vw - 28px));
+      max-height: min(88dvh, 760px);
+      padding-bottom: max(8px, var(--safe-bottom));
+      border-radius: 20px;
+      opacity: 0;
+      transform: translate(-50%, calc(50% + 18px)) scale(0.98);
+      transition: transform 0.28s var(--ease-native), opacity 0.24s ease;
+    }
+    #bottom-sheet.restriction-sheet.open {
+      opacity: 1;
+      transform: translate(-50%, 50%) scale(1);
+    }
+    .restriction-notice { padding: 8px 2px 6px; animation: popIn 0.24s var(--ease-spring); }
+    .restriction-warning-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border-radius: 15px;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .restriction-message { max-height: 48dvh; overflow-y: auto; padding: 2px 1px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+    .restriction-message p + p { margin-top: 10px; }
+    .restriction-status-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+    @media (max-width: 480px) {
+      #bottom-sheet.restriction-sheet { width: calc(100vw - 20px); max-height: 92dvh; }
+      .restriction-message { max-height: 52dvh; font-size: 0.86rem; }
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 99px;
+      background-color: var(--text-muted);
+      opacity: 0.35;
+      margin: 10px auto 6px;
+      flex-shrink: 0;
+    }
+    .sheet-content {
+      padding: 8px 18px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s var(--ease-native), opacity 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-zelle {
+      background: var(--zelle);
+      color: #fff;
+    }
+    .btn-soft {
+      background: var(--mint-soft);
+      color: var(--brand);
+    }
+    [data-theme="dark"] .btn-soft { color: var(--mint); }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .btn-sm {
+      width: auto;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    #pay-segment {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #pay-segment::-webkit-scrollbar { display: none; }
+    #pay-segment .seg-btn { flex: 0 0 auto; min-width: 68px; white-space: nowrap; }
+    .payment-demo-note {
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--mint-soft);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+    .payment-step-dots { display: flex; gap: 5px; margin: 0 0 14px; }
+    .payment-step-dots span { height: 4px; flex: 1; border-radius: 99px; background: var(--border); }
+    .payment-step-dots span.done { background: var(--brand); }
+    .payment-stage { animation: popIn 0.2s var(--ease-spring); }
+    .payment-recipient-option {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s var(--ease-native);
+    }
+    .payment-recipient-option:active { transform: scale(0.99); }
+    .payment-recipient-option.selected { border-color: var(--brand); background: var(--mint-soft); }
+    .payment-bank-options { max-height: 190px; overflow-y: auto; margin: -4px 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .payment-bank-option { width: 100%; padding: 11px 13px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+    .payment-bank-option:last-child { border-bottom: 0; }
+    .payment-bank-option:active { background: var(--mint-soft); }
+    .payment-history-row { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .payment-history-row:last-child { border-bottom: 0; }
+    .payment-confirmation { text-align: center; padding: 24px 12px 10px; animation: popIn 0.32s var(--ease-spring); }
+    .payment-confirmation-mark { width: 62px; height: 62px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--positive-bg); color: var(--positive); }
+    .payment-spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,0.42); border-top-color: #fff; border-radius: 50%; animation: paymentSpin 0.7s linear infinite; }
+    @keyframes paymentSpin { to { transform: rotate(360deg); } }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      border-radius: 99px;
+      background: var(--text-muted);
+      opacity: 0.45;
+      border: none;
+      cursor: pointer;
+      transition: background 0.22s ease, opacity 0.22s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      transition: transform 0.24s var(--ease-native);
+    }
+    .switch.on {
+      background: var(--mint);
+      opacity: 1;
+    }
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    /* Virtual Bank Card */
+    .bank-card {
+      border-radius: 22px;
+      padding: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      min-height: 196px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 16px 32px rgba(0, 65, 38, 0.26);
+      transition: filter 0.3s ease, transform 0.2s var(--ease-native);
+    }
+    .bank-card.debit {
+      background: linear-gradient(135deg, #004E2F 0%, #007A4B 60%, #10B981 100%);
+    }
+    .bank-card.credit {
+      background: linear-gradient(135deg, #131B24 0%, #233342 65%, #374E63 100%);
+    }
+    .bank-card.frozen {
+      filter: grayscale(0.55) saturate(0.6);
+    }
+    .frozen-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(186, 230, 253, 0.22);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .bank-card-flip {
+      width: 100%;
+      min-height: 196px;
+      margin-bottom: 14px;
+      perspective: 1200px;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    .bank-card-flipper {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 700ms cubic-bezier(0.22, 0.72, 0.18, 1);
+      will-change: transform;
+    }
+    .bank-card-flip.is-flipped .bank-card-flipper { transform: rotateY(180deg); }
+    .bank-card-flip:focus-visible .bank-card-flipper { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 22px; }
+    .bank-card.card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 196px;
+      margin: 0;
+      overflow: hidden;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .bank-card.card-face-front { transform: rotateY(0deg); }
+    .bank-card.card-face-back {
+      display: block;
+      padding: 0;
+      transform: rotateY(180deg);
+    }
+    .card-magnetic-stripe {
+      position: absolute;
+      top: 24px;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: linear-gradient(180deg, #101214, #262a2c 48%, #111315);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+    }
+    .card-back-signature-row {
+      position: absolute;
+      top: 78px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-signature-panel {
+      min-width: 0;
+      height: 36px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 9px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #53605a;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .card-cvv-panel {
+      width: 52px;
+      flex: 0 0 52px;
+      text-align: center;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .card-cvv-mask {
+      display: block;
+      margin-top: 3px;
+      padding: 3px 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #26332d;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+    }
+    .card-back-note {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 47px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .card-back-footer {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: rgba(255, 255, 255, 0.94);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .card-network-mark { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .mastercard-mark { display: inline-flex; align-items: center; }
+    .mastercard-mark::before, .mastercard-mark::after {
+      content: "";
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: block;
+    }
+    .mastercard-mark::before { background: #e54435; }
+    .mastercard-mark::after { margin-left: -6px; background: rgba(247, 163, 42, 0.94); }
+    @media (prefers-reduced-motion: reduce) {
+      .bank-card-flipper { transition-duration: 180ms; }
+    }
+
+    /* Skeleton Shimmer */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+      border-radius: 12px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 16px;
+      right: 16px;
+      z-index: 999;
+      background: #0D241B;
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transform: translateY(-130%);
+      opacity: 0;
+      transition: transform 0.34s var(--ease-native), opacity 0.25s ease;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Transaction Item */
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 2px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:active { opacity: 0.7; }
+    .tx-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--brand), var(--mint));
+      transition: width 0.5s var(--ease-native);
+    }
+
+    /* WiZi Chat Bubbles */
+    .chat-bubble {
+      max-width: 84%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      animation: popIn 0.24s var(--ease-spring);
+    }
+    .chat-bubble.bot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+      align-self: flex-start;
+    }
+    .chat-bubble.user {
+      background: var(--brand);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+      align-self: flex-end;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Keypad for Lock Screen */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 280px;
+      margin: 14px auto 0;
+    }
+    .key-btn {
+      height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .key-btn:active { transform: scale(0.92); background: var(--mint-soft); }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--brand);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--brand);
+      transform: scale(1.1);
+    }
+
+    /* Check Capture Preview */
+    .check-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .check-dropzone.captured {
+      border-style: solid;
+      border-color: var(--mint);
+      background: var(--mint-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--positive-bg); color: var(--positive); }
+    .pill-amber { background: var(--warning-bg); color: var(--warning); }
+    .pill-red { background: var(--danger-bg); color: var(--danger); }
+    .pill-zelle { background: var(--zelle-soft); color: var(--zelle); }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .muted { color: var(--text-secondary); font-size: 0.84rem; }
+    .small { font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-logo">
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <path d="M10 18L21 48H27L32 32L37 48H43L54 18H46L39 39L34 23H30L25 39L18 18H10Z" fill="white"/>
+        <circle cx="51" cy="14" r="4" fill="#34D399"/>
+      </svg>
+    </div>
+    <h1 style="margin-top:16px; font-size:1.5rem; font-weight:800; letter-spacing:-0.02em;">Citizens Bank</h1>
+    <p style="opacity:0.8; font-size:0.85rem; margin-top:4px;">Mobile Banking</p>
+  </div>
+
+  <!-- Lock / Biometric Screen -->
+  <div id="lock-screen">
+    <div style="color:#fff; padding-top:8px;">
+      <div class="row-between">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:11px; background:rgba(255,255,255,0.16); display:grid; place-items:center;">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none"><path d="M10 18L21 48H27L32 32L37 48H43L54 18H46L39 39L34 23H30L25 39L18 18H10Z" fill="white"/></svg>
+          </div>
+          <span style="font-weight:800; font-size:1.1rem;">Citizens Bank</span>
+        </div>
+        <span class="pill" style="background:rgba(255,255,255,0.16); color:#fff;">Secure Access</span>
+      </div>
+      <div style="margin-top:26px;">
+        <p style="opacity:0.85; font-size:0.9rem;">Secure sign-in</p>
+        <h2 style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">Welcome</h2>
+      </div>
+    </div>
+
+    <div class="lock-card">
+      <div class="auth-view" id="auth-login-view">
+        <div class="auth-heading"><h2>Sign in</h2><p class="small muted">Access your Citizens Bank account.</p></div>
+        <form id="auth-login-form" novalidate>
+          <div class="auth-field"><label for="auth-login-identifier">Email address</label><input class="input" id="auth-login-identifier" name="email" type="email" autocomplete="username" autocapitalize="none" required /></div>
+          <div class="auth-field"><label for="auth-login-password">Password</label><div class="auth-password-wrap"><input class="input" id="auth-login-password" name="password" type="password" autocomplete="current-password" required /><button class="auth-password-toggle" type="button" data-auth-toggle="auth-login-password" aria-label="Show password" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+          <div class="auth-inline-row">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text-secondary);"><input id="auth-remember" type="checkbox" checked style="width:17px; height:17px; accent-color:var(--brand);" /> Remember me</label>
+            <button class="auth-link" type="button" id="auth-forgot-password">Forgot Password?</button>
+          </div>
+          <p class="auth-message" id="auth-login-message" role="alert" aria-live="polite" hidden></p>
+          <div class="auth-loading" id="auth-loading" hidden>
+            <div class="auth-loading-title"><span class="auth-spinner" aria-hidden="true"></span><span id="auth-loading-current">Authenticating credentials...</span></div>
+            <ol class="auth-stage-list" id="auth-loading-stages">
+              <li>Authenticating credentials...</li><li>Verifying account access...</li><li>Connecting to the application...</li><li>Loading account information...</li>
+            </ol>
+          </div>
+          <button class="btn btn-primary" id="auth-sign-in" type="submit" style="margin-top:2px;">Sign In</button>
+        </form>
+        <div style="text-align:center; margin-top:15px;"><span class="small muted">New to Citizens Bank?</span> <button class="auth-link" id="auth-show-register" type="button">Create Account</button></div>
+      </div>
+
+      <div class="auth-view" id="auth-register-view" hidden>
+        <div class="auth-heading"><h2>Create Account</h2><p class="small muted">Set up your Citizens Bank account.</p></div>
+        <form id="auth-register-form" novalidate>
+          <div class="auth-field"><label for="auth-register-name">Full name</label><input class="input" id="auth-register-name" name="name" type="text" autocomplete="name" maxlength="80" required /></div>
+          <div class="auth-field"><label for="auth-register-email">Email address</label><input class="input" id="auth-register-email" name="email" type="email" autocomplete="email" autocapitalize="none" maxlength="160" required /></div>
+          <div class="auth-field"><label for="auth-register-username">Username</label><input class="input" id="auth-register-username" name="username" type="text" autocomplete="username" autocapitalize="none" minlength="3" maxlength="32" required /></div>
+          <div class="auth-field"><label for="auth-register-password">Password</label><div class="auth-password-wrap"><input class="input" id="auth-register-password" name="new-password" type="password" autocomplete="new-password" minlength="6" required /><button class="auth-password-toggle" type="button" data-auth-toggle="auth-register-password" aria-label="Show password" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+          <div class="auth-field"><label for="auth-register-confirm">Confirm password</label><input class="input" id="auth-register-confirm" name="new-password-confirm" type="password" autocomplete="new-password" minlength="6" required /></div>
+          <p class="auth-message" id="auth-register-message" role="alert" aria-live="polite" hidden></p>
+          <button class="btn btn-primary" id="auth-create-account" type="submit">Create Account</button>
+        </form>
+        <div style="text-align:center; margin-top:14px;"><span class="small muted">Already registered?</span> <button class="auth-link" id="auth-show-login" type="button">Sign In</button></div>
+      </div>
+
+      <div class="auth-view" id="auth-reset-view" hidden>
+        <div class="auth-heading"><h2>Reset Password</h2><p class="small muted">Choose a new password for your account.</p></div>
+        <form id="auth-reset-form" novalidate>
+          <div class="auth-field"><label for="auth-reset-password">New password</label><input class="input" id="auth-reset-password" type="password" autocomplete="new-password" minlength="6" required /></div>
+          <div class="auth-field"><label for="auth-reset-confirm">Confirm new password</label><input class="input" id="auth-reset-confirm" type="password" autocomplete="new-password" minlength="6" required /></div>
+          <p class="auth-message" id="auth-reset-message" role="alert" aria-live="polite" hidden></p>
+          <button class="btn btn-primary" type="submit" id="auth-update-password">Update Password</button>
+        </form>
+        <div style="text-align:center; margin-top:14px;"><button class="auth-link" id="auth-reset-cancel" type="button">Back to Sign In</button></div>
+      </div>
+
+      <div class="auth-mode-notice" id="auth-config-warning" role="status" hidden>Supabase is not configured. Add your project URL and publishable anon key to supabase-config.js, then run supabase-setup.sql in the Supabase SQL Editor.</div>
+    </div>
+
+    <div style="text-align:center; padding-top:8px;">
+      <p class="small muted">Citizens Bank</p>
+    </div>
+  </div>
+
+  <!-- Main Native App Shell -->
+  <div id="app-shell">
+    <main id="main-viewport">
+
+      <!-- TAB 1: HOME (ACCOUNTS) -->
+      <section class="tab-page active" id="tab-home">
+        <div class="brand-header-hero">
+          <div class="row-between">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button class="icon-btn glass drawer-trigger" id="btn-open-drawer" aria-label="Open navigation menu" aria-controls="side-drawer" aria-expanded="false">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <div>
+                <p style="font-size:0.82rem; opacity:0.85;" id="greeting-text">Good evening,</p>
+                <h1 id="dashboard-account-name" style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em;">Frankie Citizens</h1>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="icon-btn glass" id="btn-open-wizi-top" aria-label="Ask WiZi AI">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+              </button>
+              <button class="icon-btn glass" id="btn-alerts" aria-label="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="badge-dot" id="alert-dot"></span>
+              </button>
+              <button class="icon-btn glass" id="btn-settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:20px; display:flex; align-items:flex-end; justify-content:space-between;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.82rem; opacity:0.85;">Account Balance · USD</span>
+                <button id="btn-toggle-privacy" style="background:none; border:none; color:#fff; cursor:pointer; opacity:0.85; display:grid; place-items:center;" aria-label="Toggle balances">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div id="total-cash-display" class="tabular" style="font-size:2.05rem; font-weight:800; letter-spacing:-0.03em; margin-top:2px;">$19,500,000.00</div>
+            </div>
+            <button id="btn-refresh-home" class="pressable" style="background:rgba(255,255,255,0.16); color:#fff; border:none; border-radius:12px; padding:8px 12px; font-size:0.78rem; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Sync
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Actions Strip -->
+        <div class="quick-strip">
+          <button class="quick-action" data-go-pay="transfer">
+            <div class="quick-action-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></div>
+            <span>Transfer</span>
+          </button>
+          <button class="quick-action" data-go-pay="zelle">
+            <div class="quick-action-circle zelle"><strong style="font-size:1.15rem; font-weight:900;">Z</strong></div>
+            <span>Zelle®</span>
+          </button>
+          <button class="quick-action" data-go-tab="deposit">
+            <div class="quick-action-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <span>Deposit</span>
+          </button>
+          <button class="quick-action" data-go-pay="billpay">
+            <div class="quick-action-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><path d="M9 12h6M9 16h4"/></svg></div>
+            <span>Pay Bills</span>
+          </button>
+          <button class="quick-action" data-go-pay="switch">
+            <div class="quick-action-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div>
+            <span>Switch Pay</span>
+          </button>
+          <button class="quick-action" id="btn-quick-wizi">
+            <div class="quick-action-circle wizi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <span>WiZi AI</span>
+          </button>
+        </div>
+
+        <!-- Accounts Container -->
+        <div id="home-accounts-container" class="section"></div>
+        <div id="home-transaction-history" class="section"></div>
+
+        <!-- Credit Score & Savings Preview -->
+        <div class="section" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="card pressable" id="home-credit-preview" style="cursor:pointer;">
+            <span class="small muted" style="font-weight:600;">Credit Score</span>
+            <div style="display:flex; align-items:baseline; gap:6px; margin-top:6px;">
+              <span class="tabular" id="home-credit-num" style="font-size:1.65rem; font-weight:800; color:var(--positive);">768</span>
+              <span class="pill pill-green">+6 pts</span>
+            </div>
+            <p class="small muted" style="margin-top:6px;">Very Good · Updated today</p>
+          </div>
+
+          <div class="card pressable" id="home-savings-preview" style="cursor:pointer;">
+            <span class="small muted" style="font-weight:600;">Savings Tracker®</span>
+            <div style="margin-top:6px; font-size:1.05rem; font-weight:800;" id="home-goal-title">Emergency Fund</div>
+            <div class="progress-track" style="margin-top:8px;">
+              <div class="progress-fill" id="home-goal-bar" style="width:74%;"></div>
+            </div>
+            <p class="small muted tabular" style="margin-top:6px;" id="home-goal-sub">$7,400 / $10,000</p>
+          </div>
+        </div>
+
+        <!-- Direct Deposit & Switch Banner -->
+        <div class="section">
+          <div class="card pressable" id="home-dd-banner" style="background:linear-gradient(135deg, var(--surface) 0%, var(--mint-soft) 100%); cursor:pointer;">
+            <div class="row-between">
+              <div style="flex:1;">
+                <span class="pill pill-green">NEW IN CITIZENS</span>
+                <h3 style="font-size:1rem; font-weight:800; margin-top:6px;">Switch Subscriptions & Direct Deposit</h3>
+                <p class="muted" style="margin-top:3px;">Update Netflix, Amazon, Spotify & payroll in seconds.</p>
+              </div>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PAY & TRANSFER (PAYMENTS HUB) -->
+      <section class="tab-page" id="tab-pay">
+        <div class="top-bar">
+          <div>
+            <h1 style="font-size:1.35rem; font-weight:800;">Payments Hub</h1>
+            <p class="small muted">Transfers, Zelle®, Bills & Saved Methods</p>
+          </div>
+          <button class="icon-btn" id="btn-qr-zelle" title="Zelle QR Code">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--zelle)" stroke-width="2.1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+          </button>
+        </div>
+
+        <div style="padding:4px 16px 12px;">
+          <div class="segmented" id="pay-segment">
+            <button class="seg-btn active" data-pay-view="transfer">Move Money</button>
+            <button class="seg-btn" data-pay-view="history">History</button>
+            <button class="seg-btn" data-pay-view="zelle">Zelle®</button>
+            <button class="seg-btn" data-pay-view="billpay">Bill Pay</button>
+            <button class="seg-btn" data-pay-view="switch">Switch Pay</button>
+          </div>
+        </div>
+
+        <div id="pay-view-container" style="padding:0 16px;"></div>
+      </section>
+
+      <!-- TAB 3: MOBILE CHECK DEPOSIT -->
+      <section class="tab-page" id="tab-deposit">
+        <div class="top-bar">
+          <div>
+            <h1 style="font-size:1.35rem; font-weight:800;">Mobile Deposit</h1>
+            <p class="small muted">Same-day credit on deposits by 10 PM ET</p>
+          </div>
+          <span class="pill pill-green">Instant Funds</span>
+        </div>
+
+        <div style="padding:6px 16px;">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="small muted" style="font-weight:600;">Daily Deposit Limit Remaining</span>
+              <span class="small tabular" style="font-weight:700;" id="deposit-limit-label">$5,000.00 / $5,000.00</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="deposit-limit-bar" style="width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <div class="field">
+              <label>Deposit To Account</label>
+              <select class="select" id="dep-account"></select>
+            </div>
+            <div class="field">
+              <label>Check Amount ($)</label>
+              <input type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" class="input tabular" id="dep-amount" style="font-size:1.35rem; font-weight:800;" />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+              <div>
+                <input type="file" accept="image/*" capture="environment" id="check-front-input" hidden />
+                <div class="check-dropzone" id="check-front-zone">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <div style="font-weight:700; font-size:0.84rem; margin-top:6px;" id="front-status">Front of Check</div>
+                  <div class="small muted">Tap to capture</div>
+                </div>
+              </div>
+              <div>
+                <input type="file" accept="image/*" capture="environment" id="check-back-input" hidden />
+                <div class="check-dropzone" id="check-back-zone">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <div style="font-weight:700; font-size:0.84rem; margin-top:6px;" id="back-status">Back of Check</div>
+                  <div class="small muted">Tap to capture</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-soft btn-sm" id="btn-sim-check" style="width:100%; margin-bottom:14px;">
+              Simulate Camera Check Scan
+            </button>
+
+            <label style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px; cursor:pointer;">
+              <input type="checkbox" id="dep-endorse" style="width:18px; height:18px; margin-top:2px; accent-color:var(--brand);" />
+              <span class="small muted">I signed the back and wrote <strong>"For Mobile Deposit to Citizens Bank Only"</strong> below my signature.</span>
+            </label>
+
+            <button class="btn btn-primary" id="btn-submit-deposit">Deposit Check Now</button>
+          </div>
+
+          <div class="section-header" style="margin-top:18px;">
+            <span class="section-title">Recent Check Deposits</span>
+          </div>
+          <div class="card" id="recent-deposits-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CARDS & SECURITY -->
+      <section class="tab-page" id="tab-cards">
+        <div class="top-bar">
+          <div>
+            <h1 style="font-size:1.35rem; font-weight:800;">Cards & Security</h1>
+            <p class="small muted">Instant card controls & protection</p>
+          </div>
+          <button class="btn btn-soft btn-sm" id="btn-open-security-center">Security Center</button>
+        </div>
+
+        <div style="padding:4px 16px;" id="cards-container"></div>
+      </section>
+
+      <!-- TAB 5: PLAN & GROW -->
+      <section class="tab-page" id="tab-plan">
+        <div class="top-bar">
+          <div>
+            <h1 style="font-size:1.35rem; font-weight:800;">Plan & Grow</h1>
+            <p class="small muted">Savings Tracker®, Credit Score & Insights</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-new-goal">+ Goal</button>
+        </div>
+
+        <div style="padding:4px 16px;" id="plan-container"></div>
+      </section>
+
+    </main>
+
+    <div id="drawer-overlay" aria-hidden="true"></div>
+    <aside id="side-drawer" aria-label="Banking navigation" aria-hidden="true">
+      <nav class="drawer-nav">
+        <button class="drawer-item" data-drawer-action="move-money">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5.5c-.7-1-2-1.5-4-1.5-2.2 0-3.5 1-3.5 2.5 0 4 7 2 7 6 0 1.7-1.5 3-4 3-1.8 0-3.2-.6-4-1.8"/><path d="M4 8h3l-2 2M20 16h-3l2-2"/></svg>
+          <span>Move Money</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="deposit-checks">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18L12 4 3 9Z"/><path d="M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/></svg>
+          <span>Deposit Checks</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="find-locations">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>Find Locations</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>
+          <span>Messages</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="manage-alerts">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4m-.3-4a2 2 0 0 1-3.4 0"/></svg>
+          <span>Manage Alerts</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12V3a9 9 0 1 1-9 9h9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></svg>
+          <span>Reports</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 14h6m-6 4h6"/></svg>
+          <span>Documents</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.4 2.4-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-2.8l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6L6 16.1l1.3-1a8 8 0 0 1 0-2l-1.3-1L7.4 9.7l1.6.6a8 8 0 0 1 1.7-1l.3-1.7h2.8l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.4 2.4-1.3 1a8 8 0 0 1-.1 1.9Z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button class="drawer-item" data-drawer-action="logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+          <span>Log Out</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Bottom Tab Navigation -->
+    <nav id="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-item active" data-tab="home">
+        <div class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg></div>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="pay">
+        <div class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <span>Pay</span>
+      </button>
+      <button class="nav-item" data-tab="deposit">
+        <div class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 9v6M9 12h6"/></svg></div>
+        <span>Deposit</span>
+      </button>
+      <button class="nav-item" data-tab="cards">
+        <div class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+        <span>Cards</span>
+      </button>
+      <button class="nav-item" data-tab="plan">
+        <div class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <span>Plan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sub-screen Stack Layer -->
+  <div id="subscreen-layer"></div>
+
+  <!-- Native Bottom Sheet -->
+  <div id="sheet-backdrop"></div>
+  <div id="bottom-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content" id="sheet-content"></div>
+  </div>
+
+  <!-- Native Toast -->
+  <div id="toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toast-msg">Done</span>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js"></script>
+<script src="./supabase-auth.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     DEFAULT STATE & PERSISTENCE (CITIZENS BANK)
+  ========================================================= */
+  const STORAGE_KEY = 'citizens_bank_state_v1';
+
+  const DEFAULT_STATE = {
+    profile: { fullName: 'Frankie Citizens', email: 'frankie.citizens@example.invalid', username: '' },
+    theme: 'light',
+    fontSize: 'normal',
+    hideBalances: false,
+    biometricEnabled: true,
+    depositLimitRemaining: 5000,
+    creditScore: 768,
+    unreadAlerts: 0,
+    alertsSettings: {
+      lowBalance: true,
+      largePurchase: true,
+      directDeposit: true,
+      securityAlerts: true,
+      threshold: 250
+    },
+    accounts: [
+      {
+        id: 'chk-1',
+        group: 'Banking',
+        name: 'Citizens One Deposit Checking',
+        shortName: 'Checking ••4829',
+        number: '409100824829',
+        routing: '011500120',
+        type: 'checking',
+        balance: 19500000.00,
+        apy: null
+      },
+      {
+        id: 'sav-1',
+        group: 'Banking',
+        name: 'Citizens Quest® Savings',
+        shortName: 'Savings ••9104',
+        number: '409100999104',
+        routing: '011500120',
+        type: 'savings',
+        balance: 0,
+        apy: '4.25% APY'
+      },
+      {
+        id: 'crd-1',
+        group: 'Credit & Loans',
+        name: 'Citizens Cash Back Plus®',
+        shortName: 'Cash Back ••3317',
+        number: '4532 •••• •••• 3317',
+        routing: null,
+        type: 'credit',
+        balance: 0,
+        limit: 12000,
+        cashback: 0
+      },
+      {
+        id: 'ln-1',
+        group: 'Credit & Loans',
+        name: 'Citizens Auto Finance',
+        shortName: 'Auto Loan ••7751',
+        number: '882019447751',
+        routing: null,
+        type: 'loan',
+        balance: 0,
+        monthlyPayment: 412.00
+      }
+    ],
+    cards: [
+      {
+        id: 'card-debit',
+        type: 'debit',
+        title: 'Citizens Debit Mastercard®',
+        accountId: 'chk-1',
+        last4: '4829',
+        fullNumber: '5412 7589 2210 4829',
+        exp: '09/29',
+        cvv: '842',
+        frozen: false,
+        spendLimit: 3500,
+        controls: { online: true, international: true, contactless: true },
+        travelNotice: null
+      },
+      {
+        id: 'card-credit',
+        type: 'credit',
+        title: 'Citizens Cash Back Plus®',
+        accountId: 'crd-1',
+        last4: '3317',
+        fullNumber: '4532 8910 4401 3317',
+        exp: '11/28',
+        cvv: '319',
+        frozen: false,
+        spendLimit: 12000,
+        controls: { online: true, international: false, contactless: true },
+        travelNotice: null
+      }
+    ],
+    transactions: [
+      { id: 'demo-tx-2024-1', accountId: 'chk-1', title: 'Transfer to Wells Fargo', category: 'Transfer', date: '2024', amount: -85000.00, status: 'Completed' },
+      { id: 'demo-tx-2024-2', accountId: 'chk-1', title: 'Bank Transfer', category: 'Transfer', date: '2024', amount: -50000.00, status: 'Completed' },
+      { id: 'demo-tx-2025-1', accountId: 'chk-1', title: 'Bank Transfer', category: 'Transfer', date: '2025', amount: -75000.00, status: 'Completed' },
+      { id: 'demo-tx-2026-10', accountId: 'chk-1', title: 'Bank Transfer', category: 'Transfer', date: 'October 2026', amount: -100000.00, status: 'Completed' },
+      { id: 'demo-tx-2026-11-28', accountId: 'chk-1', title: 'Transfer to Tracy Billson', category: 'Transfer', date: 'November 28, 2026', amount: -500000.00, status: 'HELD' }
+    ],
+    paymentRecipients: [
+      { id: 'demo-recipient-1', name: 'Taylor Morgan', bankName: 'Chase', routingLast4: '0000', accountLast4: '1234', accountType: 'Checking', nickname: 'Personal account' }
+    ],
+    paymentHistory: [],
+    paymentRestriction: { status: 'RESTRICTED', attempts: [] },
+    zelleContacts: [
+      { id: 'z1', name: 'Maya Lin', handle: 'maya.lin@email.com', initials: 'ML' },
+      { id: 'z2', name: 'Jordan Brooks', handle: '(401) 555-0192', initials: 'JB' },
+      { id: 'z3', name: 'Elena Vance', handle: 'elena.v@email.com', initials: 'EV' },
+      { id: 'z4', name: 'Marcus Reid', handle: '(617) 555-0148', initials: 'MR' }
+    ],
+    billers: [
+      { id: 'b1', name: 'ConEdison Electric', accountRef: '••9921', dueDate: 'Dec 04', amount: 134.60, autopay: true },
+      { id: 'b2', name: 'Verizon Fios', accountRef: '••4410', dueDate: 'Dec 08', amount: 79.99, autopay: true },
+      { id: 'b3', name: 'Avalon Apartments', accountRef: 'Unit 4B', dueDate: 'Dec 01', amount: 2150.00, autopay: false },
+      { id: 'b4', name: 'State Farm Insurance', accountRef: '••1103', dueDate: 'Dec 15', amount: 142.30, autopay: false }
+    ],
+    merchants: [
+      { id: 'm1', name: 'Netflix', category: 'Streaming', linked: 'External Visa ••8812' },
+      { id: 'm2', name: 'Amazon', category: 'Shopping', linked: 'Citizens Cash Back ••3317' },
+      { id: 'm3', name: 'Spotify', category: 'Music', linked: 'External Visa ••8812' },
+      { id: 'm4', name: 'Apple Services', category: 'Subscriptions', linked: 'Citizens Debit ••4829' },
+      { id: 'm5', name: 'Uber & Uber Eats', category: 'Rides & Dining', linked: 'External Visa ••8812' },
+      { id: 'm6', name: 'Disney+', category: 'Streaming', linked: 'External Bank ••1920' },
+      { id: 'm7', name: 'DoorDash', category: 'Delivery', linked: 'Citizens Cash Back ••3317' },
+      { id: 'm8', name: 'AT&T Wireless', category: 'Mobile Carrier', linked: 'External Visa ••8812' }
+    ],
+    goals: [
+      { id: 'g1', title: 'Emergency Fund', current: 7400, target: 10000, targetDate: 'Mar 2027' },
+      { id: 'g3', title: 'Home Down Payment', current: 13930, target: 35000, targetDate: 'Dec 2028' }
+    ],
+    depositsHistory: [
+      { id: 'd1', amount: 450.00, account: 'Checking ••4829', date: 'Nov 14, 2026', status: 'Cleared' }
+    ],
+    notifications: [
+      { id: 'demo-notice-held-transfer', title: 'Transaction Alert', amount: 500000.00, status: 'ON HOLD', body: 'Sending $500,000 to Tracy Billson is on hold. For further assistance, contact +1 (835) 212-8358  .', time: 'November 28, 2026' }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const savedState = JSON.parse(raw, (key, value) => {
+        if (typeof value !== 'string') return value;
+        return value.replace(/wisdeobank\.com/gi, 'demo.invalid').replace(/wisdeo|aubrey/gi, 'Citizens');
+      });
+      const mergedState = Object.assign(structuredClone(DEFAULT_STATE), savedState);
+      mergedState.accounts = structuredClone(DEFAULT_STATE.accounts);
+      mergedState.transactions = structuredClone(DEFAULT_STATE.transactions);
+      mergedState.notifications = structuredClone(DEFAULT_STATE.notifications);
+      mergedState.unreadAlerts = 0;
+      mergedState.goals = mergedState.goals.filter(goal => goal.id !== 'g2');
+      if (!Array.isArray(mergedState.paymentRecipients)) mergedState.paymentRecipients = structuredClone(DEFAULT_STATE.paymentRecipients);
+      if (!Array.isArray(mergedState.paymentHistory)) mergedState.paymentHistory = [];
+      mergedState.paymentRestriction = Object.assign(
+        structuredClone(DEFAULT_STATE.paymentRestriction),
+        savedState.paymentRestriction || {}
+      );
+      mergedState.paymentRestriction.status = 'RESTRICTED';
+      if (!Array.isArray(mergedState.paymentRestriction.attempts)) mergedState.paymentRestriction.attempts = [];
+      return mergedState;
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = loadState();
+  let activeSupabaseClient = null;
+  let authenticatedUser = null;
+  let cloudSyncTimer = null;
+  let profileSyncInProgress = false;
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    if (activeSupabaseClient && authenticatedUser && !profileSyncInProgress) {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = window.setTimeout(() => {
+        syncAuthenticatedProfile().catch(error => console.error('Citizens profile sync failed:', error));
+      }, 450);
+    }
+  }
+
+  function buildCloudAppData() {
+    return {
+      version: 1,
+      preferences: { theme: state.theme, fontSize: state.fontSize, hideBalances: state.hideBalances },
+      accounts: state.accounts.map(account => ({
+        id: account.id,
+        balance: Number(account.balance) || 0,
+        cashback: Number(account.cashback) || 0
+      })),
+      transactions: state.transactions.map(transaction => ({
+        id: transaction.id,
+        accountId: transaction.accountId,
+        title: transaction.title,
+        category: transaction.category,
+        date: transaction.date,
+        amount: Number(transaction.amount) || 0,
+        status: transaction.status
+      })),
+      goals: state.goals.map(goal => ({ ...goal })),
+      paymentRecipients: state.paymentRecipients.map(recipient => ({
+        id: recipient.id,
+        name: recipient.name,
+        bankName: recipient.bankName,
+        routingLast4: recipient.routingLast4,
+        accountLast4: recipient.accountLast4,
+        accountType: recipient.accountType,
+        nickname: recipient.nickname
+      })),
+      paymentHistory: state.paymentHistory.map(record => ({ ...record })),
+      restrictionAttempts: state.paymentRestriction.attempts.map(attempt => ({ ...attempt }))
+    };
+  }
+
+  function applyCloudAppData(appData) {
+    if (!appData || typeof appData !== 'object') return;
+    const preferences = appData.preferences || {};
+    if (['light', 'dark'].includes(preferences.theme)) state.theme = preferences.theme;
+    if (['normal', 'large', 'xlarge'].includes(preferences.fontSize)) state.fontSize = preferences.fontSize;
+    if (typeof preferences.hideBalances === 'boolean') state.hideBalances = preferences.hideBalances;
+
+    if (Array.isArray(appData.accounts)) {
+      state.accounts = DEFAULT_STATE.accounts.map(account => {
+        const saved = appData.accounts.find(item => item.id === account.id);
+        if (!saved) return { ...account };
+        return {
+          ...account,
+          balance: Number.isFinite(Number(saved.balance)) ? Number(saved.balance) : account.balance,
+          cashback: Number.isFinite(Number(saved.cashback)) ? Number(saved.cashback) : account.cashback
+        };
+      });
+    }
+    if (Array.isArray(appData.transactions)) {
+      state.transactions = appData.transactions.filter(item => item && typeof item.id === 'string').map(item => ({
+        id: item.id,
+        accountId: String(item.accountId || ''),
+        title: String(item.title || 'Account activity').slice(0, 120),
+        category: String(item.category || 'Activity').slice(0, 50),
+        date: String(item.date || '').slice(0, 60),
+        amount: Number(item.amount) || 0,
+        status: String(item.status || 'Completed').slice(0, 30)
+      }));
+    }
+    if (Array.isArray(appData.goals)) state.goals = appData.goals;
+    if (Array.isArray(appData.paymentRecipients)) state.paymentRecipients = appData.paymentRecipients;
+    if (Array.isArray(appData.paymentHistory)) state.paymentHistory = appData.paymentHistory;
+    if (Array.isArray(appData.restrictionAttempts)) state.paymentRestriction.attempts = appData.restrictionAttempts;
+    state.paymentRestriction.status = 'RESTRICTED';
+  }
+
+  async function syncAuthenticatedProfile() {
+    if (!activeSupabaseClient || !authenticatedUser) return;
+    const { error } = await activeSupabaseClient.from('citizens_profiles').upsert({
+      id: authenticatedUser.id,
+      email: authenticatedUser.email,
+      full_name: state.profile.fullName,
+      username: state.profile.username || null,
+      app_data: buildCloudAppData()
+    }, { onConflict: 'id' });
+    if (error) throw error;
+  }
+
+  async function loadAuthenticatedProfile(user) {
+    if (!activeSupabaseClient || !user) throw new Error('Authenticated Supabase session is missing.');
+    profileSyncInProgress = true;
+    try {
+      const { data, error } = await activeSupabaseClient.from('citizens_profiles')
+        .select('id,email,full_name,username,app_data')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (error) throw new Error(`Could not load your profile. Check the Supabase table and RLS setup. ${error.message}`);
+
+      const profile = data || {
+        id: user.id,
+        email: user.email || '',
+        full_name: user.user_metadata?.full_name || '',
+        username: user.user_metadata?.username || '',
+        app_data: buildCloudAppData()
+      };
+      state.profile = {
+        id: user.id,
+        fullName: profile.full_name || user.user_metadata?.full_name || user.email || 'Citizens Bank User',
+        email: profile.email || user.email || '',
+        username: profile.username || user.user_metadata?.username || ''
+      };
+      if (profile.app_data && Object.keys(profile.app_data).length) applyCloudAppData(profile.app_data);
+      else {
+        const { error: saveError } = await activeSupabaseClient.from('citizens_profiles').upsert({
+          id: user.id,
+          email: state.profile.email,
+          full_name: state.profile.fullName,
+          username: state.profile.username || null,
+          app_data: buildCloudAppData()
+        }, { onConflict: 'id' });
+        if (saveError) throw new Error(`Could not initialize your profile. ${saveError.message}`);
+      }
+      $('#dashboard-account-name').textContent = state.profile.fullName;
+      saveState();
+      applyThemeAndFont();
+      renderHome();
+    } finally {
+      profileSyncInProgress = false;
+    }
+  }
+
+  /* =========================================================
+     UTILITIES
+  ========================================================= */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function fmt(num, showSign = false) {
+    if (state.hideBalances) return '•••••';
+    const abs = Math.abs(Number(num) || 0);
+    const str = abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (showSign) return (num >= 0 ? '+$' : '-$') + str;
+    return (num < 0 ? '-$' : '$') + str;
+  }
+
+  function todayStr() {
+    return new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const el = $('#toast');
+    $('#toast-msg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function applyThemeAndFont() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-font', state.fontSize);
+    $('#theme-color-meta').setAttribute('content', state.theme === 'dark' ? '#08110D' : '#006B41');
+  }
+
+  function setGreeting() {
+    const hr = new Date().getHours();
+    const g = hr < 12 ? 'Good morning,' : hr < 18 ? 'Good afternoon,' : 'Good evening,';
+    $('#greeting-text').textContent = g;
+  }
+
+  /* =========================================================
+     NATIVE BOTTOM SHEET & SUBSCREEN ROUTER
+  ========================================================= */
+  const sheetBackdrop = $('#sheet-backdrop');
+  const bottomSheet = $('#bottom-sheet');
+  const sheetContent = $('#sheet-content');
+
+  function openSheet(html, variant = '') {
+    sheetContent.innerHTML = html;
+    bottomSheet.classList.toggle('restriction-sheet', variant === 'restriction');
+    sheetBackdrop.classList.add('open');
+    bottomSheet.classList.add('open');
+  }
+
+  function closeSheet() {
+    sheetBackdrop.classList.remove('open');
+    bottomSheet.classList.remove('open');
+    bottomSheet.classList.remove('restriction-sheet');
+  }
+  sheetBackdrop.addEventListener('click', closeSheet);
+
+  function blockOutgoingPayment(action, details = {}) {
+    if (state.paymentRestriction.status !== 'RESTRICTED') return false;
+    const timestamp = Date.now();
+    const attemptNumber = state.paymentRestriction.attempts.length + 1;
+    const attempt = {
+      id: `restricted-payment-${timestamp}-${attemptNumber}`,
+      reference: `CANCELLED-${timestamp}-${attemptNumber}`,
+      action,
+      recipient: String(details.recipient || 'Not specified').slice(0, 100),
+      bankName: String(details.bankName || 'Not specified').slice(0, 80),
+      amount: Number.isFinite(Number(details.amount)) ? Number(details.amount) : 0,
+      description: String(details.description || '').slice(0, 120),
+      createdAt: new Date(timestamp).toISOString(),
+      status: 'CANCELLED',
+      accountStatus: state.paymentRestriction.status
+    };
+    state.paymentRestriction.attempts.unshift(attempt);
+    saveState();
+    openSheet(`
+      <div class="restriction-notice">
+        <div class="restriction-warning-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        </div>
+        <h2 style="font-size:1.08rem; line-height:1.3; font-weight:800; margin-bottom:13px;">ACCOUNT RESTRICTION NOTICE</h2>
+        <div class="restriction-message">
+          <p>Your attempted transaction cannot be completed at this time.</p>
+          <p>Our banking system has identified an outstanding account restriction requiring resolution before outgoing payment services can be restored.</p>
+          <p>For further assistance, please contact +1 (835) 212-8358 for further assistance</p>
+          
+          <p>Until the account review and restriction-resolution process has been completed, outgoing transfers and payment services will remain unavailable.</p>
+        </div>
+        <div style="margin:14px 0 16px; padding:0 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2);">
+          <div class="restriction-status-row"><span class="muted">Transaction Status</span><strong style="color:var(--danger);">CANCELLED</strong></div>
+          <div class="restriction-status-row"><span class="muted">Account Status</span><strong>RESTRICTED</strong></div>
+        </div>
+        <button class="btn btn-primary" id="btn-close-restriction">Close</button>
+      </div>
+    `, 'restriction');
+    $('#btn-close-restriction').addEventListener('click', closeSheet);
+    return true;
+  }
+
+  const subscreenLayer = $('#subscreen-layer');
+  function pushSubscreen(title, bodyHtml, rightActionHtml = '') {
+    const el = document.createElement('div');
+    el.className = 'subscreen';
+    el.innerHTML = `
+      <div class="subscreen-header">
+        <button class="icon-btn sub-back" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h2 style="font-size:1.05rem; font-weight:800; flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</h2>
+        <div style="min-width:40px; display:flex; justify-content:flex-end;">${rightActionHtml}</div>
+      </div>
+      <div class="subscreen-body">${bodyHtml}</div>
+    `;
+    subscreenLayer.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('open'));
+    el.querySelector('.sub-back').addEventListener('click', () => popSubscreen(el));
+    return el;
+  }
+
+  function popSubscreen(el) {
+    el.classList.remove('open');
+    setTimeout(() => el.remove(), 350);
+  }
+
+  /* =========================================================
+     SPLASH & LOCK SCREEN
+  ========================================================= */
+  const AUTH_LOADING_STAGES = [
+    'Authenticating credentials...',
+    'Verifying account access...',
+    'Connecting to the application...',
+    'Loading account information...'
+  ];
+  let authBusy = false;
+
+  function isSupabaseConfigured() {
+    return Boolean(window.CitizensBankAuth?.isConfigured());
+  }
+  function authMessage(id, message, success = false) {
+    const element = $(id);
+    element.textContent = message;
+    element.classList.toggle('success', success);
+    element.hidden = false;
+  }
+  function clearAuthMessage(id) {
+    const element = $(id);
+    element.textContent = '';
+    element.classList.remove('success');
+    element.hidden = true;
+  }
+  function setAuthView(view, focusInput = true) {
+    const loginView = $('#auth-login-view');
+    const registerView = $('#auth-register-view');
+    const resetView = $('#auth-reset-view');
+    loginView.hidden = view !== 'login';
+    registerView.hidden = view !== 'register';
+    resetView.hidden = view !== 'reset';
+    if (!focusInput) return;
+    if (view === 'login') $('#auth-login-identifier').focus({ preventScroll: true });
+    else if (view === 'register') $('#auth-register-name').focus({ preventScroll: true });
+    else $('#auth-reset-password').focus({ preventScroll: true });
+  }
+  function setAuthLoading(active, stageIndex = 0) {
+    const loading = $('#auth-loading');
+    loading.hidden = !active;
+    $('#auth-sign-in').disabled = active;
+    $('#auth-login-identifier').disabled = active;
+    $('#auth-login-password').disabled = active;
+    $('#auth-remember').disabled = active;
+    if (!active) return;
+    const stages = $('#auth-loading-stages');
+    stages.innerHTML = AUTH_LOADING_STAGES.map((stage, index) => {
+      const className = index < stageIndex ? 'complete' : index === stageIndex ? 'active' : '';
+      const prefix = index < stageIndex ? '✓ ' : index === stageIndex ? '• ' : '';
+      return `<li class="${className}">${prefix}${stage}</li>`;
+    }).join('');
+    $('#auth-loading-current').textContent = AUTH_LOADING_STAGES[Math.min(stageIndex, AUTH_LOADING_STAGES.length - 1)];
+  }
+  const waitForAuthStage = (duration = 260) => new Promise(resolve => window.setTimeout(resolve, duration));
+
+  function unlockApp() {
+    $('#lock-screen').classList.add('unlocked');
+  }
+  function lockApp() {
+    const client = activeSupabaseClient;
+    activeSupabaseClient = null;
+    authenticatedUser = null;
+    authBusy = false;
+    if (client) window.CitizensBankAuth.signOut(client).catch(error => console.warn('Supabase sign-out failed:', error));
+    $('#auth-login-form').reset();
+    $('#auth-register-form').reset();
+    clearAuthMessage('#auth-login-message');
+    clearAuthMessage('#auth-register-message');
+    clearAuthMessage('#auth-reset-message');
+    setAuthLoading(false);
+    setAuthView('login', false);
+    $('#lock-screen').classList.remove('unlocked');
+  }
+
+  $('#auth-show-register').addEventListener('click', () => {
+    clearAuthMessage('#auth-register-message');
+    setAuthView('register');
+  });
+  $('#auth-show-login').addEventListener('click', () => {
+    clearAuthMessage('#auth-login-message');
+    setAuthView('login');
+  });
+  $$('[data-auth-toggle]').forEach(button => button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.authToggle);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  }));
+  $('#auth-forgot-password').addEventListener('click', () => {
+    const email = $('#auth-login-identifier').value.trim().toLowerCase();
+    if (!isSupabaseConfigured()) return authMessage('#auth-login-message', 'Connect Supabase using SUPABASE_SETUP.md before requesting password recovery.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authMessage('#auth-login-message', 'Enter your account email first.');
+    $('#auth-forgot-password').disabled = true;
+    window.CitizensBankAuth.sendPasswordReset(email).then(({ error }) => {
+      if (error) return authMessage('#auth-login-message', 'Unable to send a password reset email. Check your Supabase email settings.');
+      authMessage('#auth-login-message', 'If an account exists for this email, a password reset link has been sent.', true);
+    }).catch(error => authMessage('#auth-login-message', error.message || 'Password recovery is unavailable.'))
+      .finally(() => { $('#auth-forgot-password').disabled = false; });
+  });
+
+  $('#auth-register-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (authBusy) return;
+    clearAuthMessage('#auth-register-message');
+    if (!isSupabaseConfigured()) return authMessage('#auth-register-message', 'Connect Supabase using SUPABASE_SETUP.md before creating an account.');
+    const fullName = $('#auth-register-name').value.trim();
+    const email = $('#auth-register-email').value.trim().toLowerCase();
+    const username = $('#auth-register-username').value.trim().toLowerCase();
+    const password = $('#auth-register-password').value;
+    const confirmPassword = $('#auth-register-confirm').value;
+    if (fullName.length < 2) return authMessage('#auth-register-message', 'Enter your full name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authMessage('#auth-register-message', 'Enter a valid email address.');
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) return authMessage('#auth-register-message', 'Username must be 3–32 characters using letters, numbers, periods, underscores, or hyphens.');
+    if (password.length < 6) return authMessage('#auth-register-message', 'Use a password with at least 6 characters.');
+    if (password !== confirmPassword) return authMessage('#auth-register-message', 'Passwords do not match.');
+    authBusy = true;
+    const submit = $('#auth-create-account');
+    submit.disabled = true;
+    submit.textContent = 'Creating account...';
+    try {
+      const { client, data, error } = await window.CitizensBankAuth.signUp({
+        email,
+        password,
+        fullName,
+        username,
+        remember: $('#auth-remember').checked
+      });
+      if (error) {
+        if (error.message?.toLowerCase().includes('already registered') || data?.user?.identities?.length === 0) {
+          return authMessage('#auth-register-message', 'An account with this email is already registered.');
+        }
+        return authMessage('#auth-register-message', error.message || 'Account registration failed. Check your Supabase configuration.');
+      }
+      $('#auth-register-form').reset();
+      if (data.session && data.user) {
+        activeSupabaseClient = client;
+        authenticatedUser = data.user;
+        await loadAuthenticatedProfile(data.user);
+        setAuthView('login', false);
+        unlockApp();
+      } else {
+        setAuthView('login', false);
+        $('#auth-login-identifier').value = email;
+        authMessage('#auth-login-message', 'Account created. Check your email to confirm it, then sign in.', true);
+      }
+    } catch (error) {
+      authMessage('#auth-register-message', error?.message || 'Unable to create the account. Check your Supabase setup.');
+    } finally {
+      authBusy = false;
+      submit.disabled = false;
+      submit.textContent = 'Create Account';
+    }
+  });
+
+  $('#auth-reset-cancel').addEventListener('click', () => setAuthView('login'));
+  $('#auth-reset-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearAuthMessage('#auth-reset-message');
+    const password = $('#auth-reset-password').value;
+    const confirmPassword = $('#auth-reset-confirm').value;
+    if (password.length < 6) return authMessage('#auth-reset-message', 'Use a password with at least 6 characters.');
+    if (password !== confirmPassword) return authMessage('#auth-reset-message', 'Passwords do not match.');
+    if (!activeSupabaseClient) return authMessage('#auth-reset-message', 'Open the password reset link from your email again.');
+    const button = $('#auth-update-password');
+    button.disabled = true;
+    try {
+      const { error } = await window.CitizensBankAuth.updatePassword(activeSupabaseClient, password);
+      if (error) return authMessage('#auth-reset-message', error.message || 'Unable to update password.');
+      const client = activeSupabaseClient;
+      activeSupabaseClient = null;
+      authenticatedUser = null;
+      await window.CitizensBankAuth.signOut(client);
+      $('#auth-reset-form').reset();
+      setAuthView('login', false);
+      authMessage('#auth-login-message', 'Password updated. Sign in with your new password.', true);
+    } catch (error) {
+      authMessage('#auth-reset-message', error.message || 'Unable to update password.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  window.addEventListener('citizens:password-recovery', (event) => {
+    activeSupabaseClient = event.detail.client;
+    authenticatedUser = event.detail.session?.user || null;
+    setAuthView('reset');
+  });
+
+  $('#auth-login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (authBusy) return;
+    clearAuthMessage('#auth-login-message');
+    const email = $('#auth-login-identifier').value.trim().toLowerCase();
+    const password = $('#auth-login-password').value;
+    if (!isSupabaseConfigured()) return authMessage('#auth-login-message', 'Connect Supabase using SUPABASE_SETUP.md before signing in.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) return authMessage('#auth-login-message', 'Enter a valid email address and password.');
+
+    authBusy = true;
+    setAuthLoading(true, 0);
+    try {
+      const { client, data, error } = await window.CitizensBankAuth.signIn({
+        email,
+        password,
+        remember: $('#auth-remember').checked
+      });
+      if (error || !data?.user) {
+        setAuthLoading(false);
+        const message = error?.message?.toLowerCase().includes('not confirmed')
+          ? 'Confirm your email using the link from Supabase, then try again.'
+          : 'Email or password is incorrect.';
+        authMessage('#auth-login-message', message);
+        return;
+      }
+      activeSupabaseClient = client;
+      authenticatedUser = data.user;
+      setAuthLoading(true, 1);
+      await waitForAuthStage(180);
+      setAuthLoading(true, 2);
+      await loadAuthenticatedProfile(data.user);
+      setAuthLoading(true, 3);
+      await waitForAuthStage(180);
+      setAuthLoading(false);
+      $('#auth-login-form').reset();
+      unlockApp();
+    } catch (error) {
+      setAuthLoading(false);
+      authMessage('#auth-login-message', error?.message || 'Unable to sign in. Check your Supabase configuration and profile table.');
+    } finally {
+      authBusy = false;
+    }
+  });
+
+  async function restoreSupabaseSession() {
+    const configured = isSupabaseConfigured();
+    $('#auth-config-warning').hidden = configured;
+    $('#auth-forgot-password').disabled = !configured;
+    if (!configured) return false;
+    try {
+      const restored = await window.CitizensBankAuth.restore();
+      if (!restored?.session?.user) return false;
+      activeSupabaseClient = restored.client;
+      authenticatedUser = restored.session.user;
+      if (window.location.hash.includes('type=recovery')) {
+        setAuthView('reset', false);
+        return false;
+      }
+      await loadAuthenticatedProfile(authenticatedUser);
+      unlockApp();
+      return true;
+    } catch (error) {
+      activeSupabaseClient = null;
+      authenticatedUser = null;
+      authMessage('#auth-login-message', error?.message || 'Unable to restore your Supabase session.');
+      return false;
+    }
+  }
+
+  /* =========================================================
+     TAB NAVIGATION
+  ========================================================= */
+  let activeTab = 'home';
+  let activePayView = 'transfer';
+  let paymentFlow = { step: 1, type: '', fromId: '', toId: '', recipientId: '', amount: '', description: '' };
+  let paymentHistoryFilter = 'All';
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    $$('.tab-page').forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    $$('#bottom-nav .nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabName));
+    if (tabName === 'pay') renderPayView();
+    if (tabName === 'deposit') renderDepositTab();
+    if (tabName === 'cards') renderCardsTab();
+    if (tabName === 'plan') renderPlanTab();
+  }
+
+  $('#bottom-nav').addEventListener('click', (e) => {
+    const item = e.target.closest('.nav-item');
+    if (item) switchTab(item.dataset.tab);
+  });
+
+  const sideDrawer = $('#side-drawer');
+  const drawerOverlay = $('#drawer-overlay');
+  const drawerTrigger = $('#btn-open-drawer');
+  let drawerTouchStartX = null;
+
+  function setDrawerOpen(open, restoreFocus = true) {
+    sideDrawer.classList.toggle('open', open);
+    drawerOverlay.classList.toggle('open', open);
+    sideDrawer.setAttribute('aria-hidden', String(!open));
+    drawerOverlay.setAttribute('aria-hidden', String(!open));
+    drawerTrigger.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('drawer-open', open);
+    if (open) sideDrawer.querySelector('.drawer-item').focus();
+    else if (restoreFocus) drawerTrigger.focus();
+  }
+
+  function openDrawerPlaceholder(title, description) {
+    const sub = pushSubscreen(title, `
+      <div class="card" style="margin-top:8px; padding:24px 18px; text-align:center;">
+        <div class="acct-icon" style="margin:0 auto 14px; width:54px; height:54px; border-radius:17px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        </div>
+        <h3 style="font-size:1.05rem; font-weight:800;">${title}</h3>
+        <p class="muted" style="margin:8px 0 18px;">${description}</p>
+        <button class="btn btn-primary" data-placeholder-home>Return to Dashboard</button>
+      </div>
+    `);
+    sub.querySelector('[data-placeholder-home]').addEventListener('click', () => {
+      popSubscreen(sub);
+      switchTab('home');
+    });
+  }
+
+  drawerTrigger.addEventListener('click', () => setDrawerOpen(true));
+  drawerOverlay.addEventListener('click', () => setDrawerOpen(false));
+  sideDrawer.addEventListener('touchstart', (e) => {
+    drawerTouchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  sideDrawer.addEventListener('touchend', (e) => {
+    if (drawerTouchStartX !== null && drawerTouchStartX - e.changedTouches[0].clientX > 64) {
+      setDrawerOpen(false);
+    }
+    drawerTouchStartX = null;
+  }, { passive: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sideDrawer.classList.contains('open')) setDrawerOpen(false);
+  });
+
+  sideDrawer.addEventListener('click', (e) => {
+    const item = e.target.closest('.drawer-item');
+    if (!item) return;
+    const action = item.dataset.drawerAction;
+    setDrawerOpen(false);
+    if (action === 'move-money') switchTab('pay');
+    else if (action === 'deposit-checks') switchTab('deposit');
+    else if (action === 'find-locations') openDrawerPlaceholder('Find Locations', 'Location search is not connected to a live branch or ATM directory.');
+    else if (action === 'messages') openDrawerPlaceholder('Messages', 'There are no messages. Secure messaging is not connected.');
+    else if (action === 'manage-alerts') $('#btn-settings').click();
+    else if (action === 'reports') switchTab('plan');
+    else if (action === 'documents') openDocumentCenter();
+    else if (action === 'settings') $('#btn-settings').click();
+    else if (action === 'logout') lockApp();
+  });
+
+  $$('.tab-page').forEach(page => {
+    page.addEventListener('scroll', () => {
+      const tb = page.querySelector('.top-bar');
+      if (tb) tb.classList.toggle('scrolled', page.scrollTop > 10);
+    });
+  });
+
+  /* =========================================================
+     HOME TAB RENDERING
+  ========================================================= */
+  function renderHome(skeleton = false) {
+    const cash = state.accounts
+      .filter(a => a.type === 'checking' || a.type === 'savings')
+      .reduce((s, a) => s + a.balance, 0);
+    $('#total-cash-display').textContent = fmt(cash);
+
+    const container = $('#home-accounts-container');
+    if (skeleton) {
+      container.innerHTML = `
+        <div class="skeleton" style="height:76px; margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:76px; margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:76px;"></div>
+      `;
+      return;
+    }
+
+    const groups = ['Banking', 'Credit & Loans'];
+    container.innerHTML = groups.map(group => {
+      const items = state.accounts.filter(a => a.group === group);
+      return `
+        <div class="section-header" style="margin-top:${group === 'Banking' ? '4px' : '18px'};">
+          <span class="section-title">${group}</span>
+          <span class="small muted">${items.length} accounts</span>
+        </div>
+        ${items.map(acc => `
+          <div class="account-card" data-acc-id="${acc.id}">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="acct-icon">
+                ${acc.type === 'checking' ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>'
+                : acc.type === 'savings' ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
+                : '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>'}
+              </div>
+              <div style="min-width:0;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${acc.name}</div>
+                <div class="small muted">${acc.shortName} ${acc.apy ? '· <strong style="color:var(--positive)">' + acc.apy + '</strong>' : ''}</div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div class="tabular" style="font-weight:800; font-size:1.05rem;">${fmt(acc.balance)}</div>
+              <div class="small muted">${acc.type === 'credit' ? 'Balance' : acc.type === 'loan' ? 'Principal' : 'Available'}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }).join('');
+
+    const historyContainer = $('#home-transaction-history');
+    historyContainer.innerHTML = `
+      <div class="section-header" style="margin-bottom:8px;">
+        <span class="section-title">Transaction History</span>
+        <span class="small muted">${state.transactions.length} records</span>
+      </div>
+      <div class="card" style="padding:0 14px;">
+        ${state.transactions.map(t => `
+          <div class="tx-row" data-demo-tx-id="${t.id}" tabindex="0" role="button" aria-label="${t.title}, ${fmt(t.amount, true)}, ${t.date}, ${t.status}">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="tx-badge">TR</div>
+              <div style="min-width:0;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</div>
+                <div class="small muted">${t.date} · ${t.status}</div>
+              </div>
+            </div>
+            <div class="tabular" style="font-weight:800; flex-shrink:0; color:${t.amount >= 0 ? 'var(--positive)' : 'var(--text)'};">${fmt(t.amount, true)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    // Preview widgets
+    $('#home-credit-num').textContent = state.creditScore;
+    const g0 = state.goals[0];
+    if (g0) {
+      const pct = Math.min(100, Math.round((g0.current / g0.target) * 100));
+      $('#home-goal-title').textContent = g0.title;
+      $('#home-goal-bar').style.width = pct + '%';
+      $('#home-goal-sub').textContent = `${fmt(g0.current)} / ${fmt(g0.target)}`;
+    }
+    $('#alert-dot').style.display = state.unreadAlerts > 0 ? 'block' : 'none';
+  }
+
+  $('#btn-toggle-privacy').addEventListener('click', () => {
+    state.hideBalances = !state.hideBalances;
+    saveState();
+    renderHome();
+  });
+
+  $('#btn-refresh-home').addEventListener('click', () => {
+    renderHome(true);
+    setTimeout(() => {
+      renderHome(false);
+      showToast('Accounts synced just now');
+    }, 650);
+  });
+
+  $('#home-accounts-container').addEventListener('click', (e) => {
+    const card = e.target.closest('.account-card');
+    if (card) openAccountDetail(card.dataset.accId);
+  });
+
+  $('#home-transaction-history').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-demo-tx-id]');
+    if (!row) return;
+    const tx = state.transactions.find(item => item.id === row.dataset.demoTxId);
+    if (!tx) return;
+    openSheet(`
+      <div style="text-align:center; padding:8px 0 14px;">
+        <span class="pill ${tx.status === 'HELD' ? 'pill-amber' : 'pill-green'}">${tx.status}</span>
+        <div class="tabular" style="font-size:2rem; font-weight:800; margin-top:10px;">${fmt(tx.amount, true)}</div>
+        <h3 style="margin-top:4px;">${tx.title}</h3>
+        <p class="muted">${tx.date} · ${tx.category}</p>
+      </div>
+      ${tx.status === 'HELD' ? '<p class="small muted" style="text-align:center;">This transfer was not processed. No funds were sent or held.</p>' : ''}
+    `);
+  });
+
+  // Home Quick Actions
+  $$('[data-go-pay]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePayView = btn.dataset.goPay;
+      switchTab('pay');
+    });
+  });
+  $$('[data-go-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.goTab));
+  });
+
+  $('#home-credit-preview').addEventListener('click', openCreditScoreScreen);
+  $('#home-savings-preview').addEventListener('click', () => switchTab('plan'));
+  $('#home-dd-banner').addEventListener('click', () => {
+    activePayView = 'switch';
+    switchTab('pay');
+  });
+
+  /* =========================================================
+     ACCOUNT DETAIL SUB-SCREEN
+  ========================================================= */
+  function openAccountDetail(accountId) {
+    const acc = state.accounts.find(a => a.id === accountId);
+    if (!acc) return;
+    let showNum = false;
+
+    const txs = state.transactions.filter(t => t.accountId === acc.id);
+    const body = `
+      <div class="card" style="background:linear-gradient(145deg, #005130, #007748); color:#fff; border:none;">
+        <div class="row-between">
+          <span style="opacity:0.85; font-size:0.85rem;">${acc.shortName}</span>
+          ${acc.apy ? `<span class="pill" style="background:rgba(255,255,255,0.18); color:#fff;">${acc.apy}</span>` : ''}
+        </div>
+        <div class="tabular" style="font-size:2.1rem; font-weight:800; margin:8px 0 4px;">${fmt(acc.balance)}</div>
+        <div style="font-size:0.8rem; opacity:0.85;">${acc.type === 'credit' ? 'Credit Limit: ' + fmt(acc.limit) + ' · Cash Back: ' + fmt(acc.cashback) : 'Current & Available Balance'}</div>
+
+        ${acc.routing ? `
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:0.75rem; opacity:0.8;">Account & Routing</div>
+              <div class="tabular" id="acct-num-reveal" style="font-weight:700; font-size:0.9rem;">•••• •••• ${acc.number.slice(-4)} · RTN ${acc.routing}</div>
+            </div>
+            <button class="btn btn-sm" id="btn-reveal-acct" style="background:rgba(255,255,255,0.2); color:#fff;">Show</button>
+          </div>
+        ` : ''}
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:14px 0;">
+        <button class="btn btn-outline btn-sm" id="det-transfer" style="flex-direction:column; padding:12px 6px;">Transfer</button>
+        <button class="btn btn-outline btn-sm" id="det-statements" style="flex-direction:column; padding:12px 6px;">Statements</button>
+        <button class="btn btn-outline btn-sm" id="det-dd" style="flex-direction:column; padding:12px 6px;">Direct Dep.</button>
+      </div>
+
+      <div class="field">
+        <input type="search" class="input" id="tx-search" placeholder="Search transactions..." />
+      </div>
+
+      <div class="section-header"><span class="section-title">Activity (${txs.length})</span></div>
+      <div class="card" id="det-tx-list"></div>
+    `;
+
+    const sub = pushSubscreen(acc.name, body);
+
+    const renderList = (q = '') => {
+      const filtered = state.transactions
+        .filter(t => t.accountId === acc.id)
+        .filter(t => t.title.toLowerCase().includes(q.toLowerCase()) || t.category.toLowerCase().includes(q.toLowerCase()));
+      const listEl = sub.querySelector('#det-tx-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted" style="text-align:center; padding:16px 0;">No transactions found.</p>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(t => `
+        <div class="tx-row" data-tx-id="${t.id}">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div class="tx-badge">${t.category.slice(0, 2).toUpperCase()}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</div>
+              <div class="small muted">${t.date} · ${t.status}</div>
+            </div>
+          </div>
+          <div class="tabular" style="font-weight:800; color:${t.amount >= 0 ? 'var(--positive)' : 'var(--text)'};">${fmt(t.amount, true)}</div>
+        </div>
+      `).join('');
+    };
+
+    renderList();
+
+    sub.querySelector('#tx-search').addEventListener('input', (e) => renderList(e.target.value));
+    sub.querySelector('#det-tx-list').addEventListener('click', (e) => {
+      const row = e.target.closest('.tx-row');
+      if (!row) return;
+      const tx = state.transactions.find(x => x.id === row.dataset.txId);
+      if (!tx) return;
+      openSheet(`
+        <div style="text-align:center; padding:8px 0 14px;">
+          <span class="pill ${tx.status === 'Pending' || tx.status === 'HELD' ? 'pill-amber' : 'pill-green'}">${tx.status}</span>
+          <div class="tabular" style="font-size:2rem; font-weight:800; margin-top:10px; color:${tx.amount >= 0 ? 'var(--positive)' : 'var(--text)'};">${fmt(tx.amount, true)}</div>
+          <h3 style="margin-top:4px;">${tx.title}</h3>
+          <p class="muted">${tx.date} · ${tx.category}</p>
+        </div>
+        <div class="card" style="background:var(--surface-2);">
+          <div class="row-between" style="margin-bottom:8px;"><span class="muted">Account</span><strong>${acc.shortName}</strong></div>
+          <div class="row-between" style="margin-bottom:8px;"><span class="muted">Reference ID</span><strong class="tabular">CTZ-${tx.id.toUpperCase()}904</strong></div>
+          <div class="row-between"><span class="muted">Security</span><strong>Account activity</strong></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+          <button class="btn btn-outline" id="tx-split-zelle">Split via Zelle®</button>
+          <button class="btn btn-danger-soft" id="tx-report-btn">Report Issue</button>
+        </div>
+      `);
+      $('#tx-split-zelle').addEventListener('click', () => {
+        closeSheet();
+        popSubscreen(sub);
+        activePayView = 'zelle';
+        switchTab('pay');
+      });
+      $('#tx-report-btn').addEventListener('click', () => {
+        closeSheet();
+        showToast('Dispute inquiry opened. WiZi support notified.');
+      });
+    });
+
+    const revBtn = sub.querySelector('#btn-reveal-acct');
+    if (revBtn) {
+      revBtn.addEventListener('click', () => {
+        showNum = !showNum;
+        sub.querySelector('#acct-num-reveal').textContent = showNum
+          ? `${acc.number} · RTN ${acc.routing}`
+          : `•••• •••• ${acc.number.slice(-4)} · RTN ${acc.routing}`;
+        revBtn.textContent = showNum ? 'Hide' : 'Show';
+      });
+    }
+
+    sub.querySelector('#det-transfer').addEventListener('click', () => {
+      popSubscreen(sub);
+      activePayView = 'transfer';
+      switchTab('pay');
+    });
+    sub.querySelector('#det-statements').addEventListener('click', openDocumentCenter);
+    sub.querySelector('#det-dd').addEventListener('click', openDirectDepositSheet);
+  }
+
+  /* =========================================================
+     PAYMENTS HUB (TRANSFER, ZELLE, BILL PAY, SWITCH PAY)
+  ========================================================= */
+  $('#pay-segment').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    activePayView = btn.dataset.payView;
+    renderPayView();
+  });
+
+  const DEMO_BANKS = [
+    'Citizens Bank', 'Chase', 'Bank of America', 'Wells Fargo', 'Capital One',
+    'Citibank', 'PNC Bank', 'TD Bank', 'U.S. Bank', 'Truist', 'Fifth Third Bank',
+    'Other financial institution'
+  ];
+
+  function escapePaymentText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
+  function formatPaymentReference(value) {
+    return String(value ?? '').replace(/^DEMO-/, 'PAY-');
+  }
+
+  function paymentStepHeader(step) {
+    return `
+      <div class="row-between small muted" style="margin-bottom:7px;">
+        <strong>Step ${step} of 6</strong>
+        <span>${step === 6 ? 'Confirmation' : 'Transfer'}</span>
+      </div>
+      <div class="payment-step-dots" aria-label="Step ${step} of 6">
+        ${Array.from({ length: 6 }, (_, index) => `<span class="${index < step ? 'done' : ''}"></span>`).join('')}
+      </div>
+    `;
+  }
+
+  function openAddPaymentRecipientSheet() {
+    let selectedBank = '';
+    openSheet(`
+      <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:5px;">Add Recipient</h3>
+      <p class="small muted" style="margin-bottom:14px;">Bank details are validated locally; only their last four digits are retained.</p>
+      <div class="field"><label for="payment-recipient-name">Recipient full name</label><input id="payment-recipient-name" class="input" autocomplete="name" maxlength="80" placeholder="e.g. Jamie Rivera" /></div>
+      <div class="field"><label for="payment-bank-search">Bank name</label><input id="payment-bank-search" class="input" type="search" autocomplete="off" placeholder="Search U.S. financial institutions" /><div class="small muted" id="payment-bank-selected" style="margin-top:6px;">Choose a bank below</div></div>
+      <div class="payment-bank-options" id="payment-bank-options" role="listbox" aria-label="Bank options"></div>
+      <div class="field" id="payment-custom-bank-wrap" hidden><label for="payment-custom-bank">Institution name</label><input id="payment-custom-bank" class="input" maxlength="80" placeholder="Enter institution name" /></div>
+      <div class="field"><label for="payment-recipient-routing">Routing number</label><input id="payment-recipient-routing" class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="9 digits" /></div>
+      <div class="field"><label for="payment-recipient-account">Account number</label><input id="payment-recipient-account" class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="4 to 17 digits" /></div>
+      <div class="field"><label for="payment-recipient-type">Account type</label><select id="payment-recipient-type" class="select"><option>Checking</option><option>Savings</option></select></div>
+      <div class="field"><label for="payment-recipient-nickname">Nickname (optional)</label><input id="payment-recipient-nickname" class="input" maxlength="40" placeholder="e.g. Rent account" /></div>
+      <button class="btn btn-primary" id="btn-save-payment-recipient">Save Recipient</button>
+    `);
+
+    const bankOptions = $('#payment-bank-options');
+    const search = $('#payment-bank-search');
+    const renderBanks = (query = '') => {
+      const matches = DEMO_BANKS.filter(bank => bank.toLowerCase().includes(query.trim().toLowerCase()));
+      bankOptions.innerHTML = matches.length
+        ? matches.map(bank => `<button type="button" class="payment-bank-option" role="option" data-payment-bank="${escapePaymentText(bank)}">${escapePaymentText(bank)}</button>`).join('')
+        : '<div class="small muted" style="padding:12px;">No matching institution. Choose Other financial institution to enter one.</div>';
+    };
+    renderBanks();
+    search.addEventListener('input', () => renderBanks(search.value));
+    bankOptions.addEventListener('click', (e) => {
+      const option = e.target.closest('[data-payment-bank]');
+      if (!option) return;
+      selectedBank = option.dataset.paymentBank;
+      $('#payment-bank-selected').textContent = `Selected: ${selectedBank}`;
+      $('#payment-custom-bank-wrap').hidden = selectedBank !== 'Other financial institution';
+      search.value = selectedBank;
+      renderBanks(selectedBank);
+    });
+
+    $('#btn-save-payment-recipient').addEventListener('click', () => {
+      const name = $('#payment-recipient-name').value.trim();
+      const routing = $('#payment-recipient-routing').value.trim();
+      const account = $('#payment-recipient-account').value.trim();
+      const bankName = selectedBank === 'Other financial institution'
+        ? $('#payment-custom-bank').value.trim()
+        : selectedBank;
+      if (blockOutgoingPayment('Add payment recipient', { recipient: name || 'New recipient', bankName: bankName || 'Not selected' })) return;
+      if (name.length < 2) return showToast('Enter the recipient full name');
+      if (!bankName) return showToast('Choose a bank');
+      if (!/^\d{9}$/.test(routing)) return showToast('Routing number must contain 9 digits');
+      if (!/^\d{4,17}$/.test(account)) return showToast('Account number must contain 4 to 17 digits');
+
+      const recipient = {
+        id: `demo-recipient-${Date.now()}`,
+        name,
+        bankName,
+        routingLast4: routing.slice(-4),
+        accountLast4: account.slice(-4),
+        accountType: $('#payment-recipient-type').value,
+        nickname: $('#payment-recipient-nickname').value.trim()
+      };
+      state.paymentRecipients.unshift(recipient);
+      paymentFlow.recipientId = recipient.id;
+      saveState();
+      closeSheet();
+      renderPaymentTransfer();
+      showToast('Recipient saved with masked account details');
+    });
+  }
+
+  function renderPaymentTransfer() {
+    const container = $('#pay-view-container');
+    const accounts = state.accounts.filter(account => account.type === 'checking' || account.type === 'savings');
+    const source = accounts.find(account => account.id === paymentFlow.fromId) || accounts[0];
+    const destinationAccount = accounts.find(account => account.id === paymentFlow.toId);
+    const recipient = state.paymentRecipients.find(item => item.id === paymentFlow.recipientId);
+    const step = paymentFlow.step;
+    let stage = '';
+
+    if (step === 1) {
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:4px;">Choose transfer type</h2>
+        <p class="small muted" style="margin-bottom:14px;">Move funds between your own accounts or simulate an external bank transfer.</p>
+        <button class="payment-recipient-option" data-payment-type="internal"><span><strong>Internal transfer</strong><br><span class="small muted">Between your Citizens Bank accounts</span></span><span aria-hidden="true">›</span></button>
+        <button class="payment-recipient-option" data-payment-type="external"><span><strong>External bank transfer</strong><br><span class="small muted">To a saved recipient at another institution</span></span><span aria-hidden="true">›</span></button>
+      `;
+    } else if (step === 2 && paymentFlow.type === 'internal') {
+      const fromAccountOptions = accounts.map(account => `<option value="${account.id}" ${account.id === (paymentFlow.fromId || accounts[0]?.id) ? 'selected' : ''}>${escapePaymentText(account.name)} · ${fmt(account.balance)}</option>`).join('');
+      const toAccountOptions = accounts.map(account => `<option value="${account.id}" ${account.id === (paymentFlow.toId || accounts.find(item => item.id !== (paymentFlow.fromId || accounts[0]?.id))?.id) ? 'selected' : ''}>${escapePaymentText(account.name)} · ${fmt(account.balance)}</option>`).join('');
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:12px;">Choose your accounts</h2>
+        <div class="field"><label for="payment-from-account">From account</label><select id="payment-from-account" class="select">${fromAccountOptions}</select></div>
+        <div class="field"><label for="payment-to-account">To account</label><select id="payment-to-account" class="select">${toAccountOptions}</select></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><button class="btn btn-outline" id="payment-back">Back</button><button class="btn btn-primary" id="payment-continue">Continue</button></div>
+      `;
+    } else if (step === 2 && paymentFlow.type === 'external') {
+      const recipientList = state.paymentRecipients.map(item => `
+        <button class="payment-recipient-option ${item.id === paymentFlow.recipientId ? 'selected' : ''}" data-payment-recipient="${item.id}">
+          <span><strong>${escapePaymentText(item.nickname || item.name)}</strong><br><span class="small muted">${escapePaymentText(item.name)} · ${escapePaymentText(item.bankName)} · ${item.accountType} ••${item.accountLast4}</span></span>
+          <span class="small muted">${item.id === paymentFlow.recipientId ? 'Selected' : 'Select'}</span>
+        </button>
+      `).join('');
+      const accountOptions = accounts.map(account => `<option value="${account.id}" ${account.id === (paymentFlow.fromId || accounts[0]?.id) ? 'selected' : ''}>${escapePaymentText(account.name)} · ${fmt(account.balance)}</option>`).join('');
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:12px;">Select a recipient</h2>
+        <div class="field"><label for="payment-external-from">From account</label><select id="payment-external-from" class="select">${accountOptions}</select></div>
+        ${recipientList || '<p class="small muted" style="padding:12px 0;">No recipients yet. Add a recipient to continue.</p>'}
+        <button class="btn btn-soft" id="btn-add-payment-recipient" style="margin-bottom:12px;">+ Add Recipient</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><button class="btn btn-outline" id="payment-back">Back</button><button class="btn btn-primary" id="payment-continue" ${recipient ? '' : 'disabled'}>Continue</button></div>
+      `;
+    } else if (step === 3) {
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:4px;">Enter transfer amount</h2>
+        <p class="small muted" style="margin-bottom:14px;">Available balance: ${fmt(source?.balance || 0)}</p>
+        <div class="field"><label for="payment-amount">Amount (USD)</label><input id="payment-amount" class="input tabular" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" value="${escapePaymentText(paymentFlow.amount)}" style="font-size:1.45rem; font-weight:800;" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><button class="btn btn-outline" id="payment-back">Back</button><button class="btn btn-primary" id="payment-continue">Continue</button></div>
+      `;
+    } else if (step === 4) {
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:4px;">Add a description</h2>
+        <p class="small muted" style="margin-bottom:14px;">Optional. This will appear in payment history.</p>
+        <div class="field"><label for="payment-description">Description</label><input id="payment-description" class="input" maxlength="100" placeholder="e.g. Shared utilities" value="${escapePaymentText(paymentFlow.description)}" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><button class="btn btn-outline" id="payment-back">Back</button><button class="btn btn-primary" id="payment-continue">Review transfer</button></div>
+      `;
+    } else if (step === 5) {
+      const destinationName = paymentFlow.type === 'internal' ? destinationAccount?.name : recipient?.name;
+      const bankName = paymentFlow.type === 'internal' ? 'Citizens Bank' : recipient?.bankName;
+      const maskedAccount = paymentFlow.type === 'internal'
+        ? destinationAccount?.shortName
+        : `${recipient?.accountType} ••${recipient?.accountLast4}`;
+      stage = `
+        <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:4px;">Review transfer</h2>
+        <p class="small muted" style="margin-bottom:14px;">Outgoing transfers are currently restricted for this account.</p>
+        <div class="card" style="background:var(--surface-2);">
+          <div class="row-between" style="padding:8px 0;"><span class="muted">Transfer type</span><strong>${paymentFlow.type === 'internal' ? 'Internal' : 'External bank'}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">From</span><strong>${escapePaymentText(source?.shortName || '')}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">To</span><strong>${escapePaymentText(destinationName || '')}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">Receiving bank</span><strong>${escapePaymentText(bankName || '')}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">Account</span><strong>${escapePaymentText(maskedAccount || '')}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">Amount</span><strong class="tabular">${fmt(Number(paymentFlow.amount))}</strong></div>
+          <div class="row-between" style="padding:8px 0;"><span class="muted">Description</span><strong>${escapePaymentText(paymentFlow.description || '—')}</strong></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;"><button class="btn btn-outline" id="payment-back">Back</button><button class="btn btn-primary" id="payment-confirm">Confirm transfer</button></div>
+      `;
+    } else {
+      const completed = paymentFlow.completedRecord;
+      stage = `
+        <div class="payment-confirmation">
+          <div class="payment-confirmation-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
+          <span class="pill pill-green">${escapePaymentText(completed?.status || 'Completed')}</span>
+          <h2 style="font-size:1.2rem; font-weight:800; margin:12px 0 4px;">Activity recorded</h2>
+          <p class="muted">${fmt(Number(completed?.amount || 0))} to ${escapePaymentText(completed?.recipient || '')}</p>
+          <p class="small muted" style="margin-top:8px;">No money was sent and no account balance was changed.</p>
+          <div class="card" style="text-align:left; margin:18px 0; background:var(--surface-2);">
+            <div class="row-between"><span class="muted">Reference</span><strong class="tabular">${escapePaymentText(formatPaymentReference(completed?.reference))}</strong></div>
+            <div class="row-between" style="margin-top:10px;"><span class="muted">Date</span><strong>${new Date(completed?.createdAt || Date.now()).toLocaleString()}</strong></div>
+          </div>
+          <button class="btn btn-primary" id="payment-new-transfer">Start another transfer</button>
+          <button class="btn btn-outline" id="payment-view-history" style="margin-top:9px;">View payment history</button>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      ${paymentStepHeader(step)}
+      <div class="payment-stage">${stage}</div>
+    `;
+
+    container.querySelectorAll('[data-payment-type]').forEach(button => button.addEventListener('click', () => {
+      paymentFlow.type = button.dataset.paymentType;
+      paymentFlow.fromId = accounts[0]?.id || '';
+      paymentFlow.toId = accounts.find(account => account.id !== paymentFlow.fromId)?.id || '';
+      paymentFlow.step = 2;
+      renderPaymentTransfer();
+    }));
+    container.querySelectorAll('[data-payment-recipient]').forEach(button => button.addEventListener('click', () => {
+      const selectedRecipient = state.paymentRecipients.find(item => item.id === button.dataset.paymentRecipient);
+      if (blockOutgoingPayment('Select payment recipient', {
+        recipient: selectedRecipient?.name,
+        bankName: selectedRecipient?.bankName,
+        amount: Number(paymentFlow.amount)
+      })) return;
+      paymentFlow.recipientId = button.dataset.paymentRecipient;
+      renderPaymentTransfer();
+    }));
+    const back = container.querySelector('#payment-back');
+    if (back) back.addEventListener('click', () => { paymentFlow.step = Math.max(1, step - 1); renderPaymentTransfer(); });
+    const addRecipient = container.querySelector('#btn-add-payment-recipient');
+    if (addRecipient) addRecipient.addEventListener('click', openAddPaymentRecipientSheet);
+
+    const continueButton = container.querySelector('#payment-continue');
+    if (continueButton) continueButton.addEventListener('click', () => {
+      if (step === 2 && paymentFlow.type === 'internal') {
+        paymentFlow.fromId = $('#payment-from-account').value;
+        paymentFlow.toId = $('#payment-to-account').value;
+        if (paymentFlow.fromId === paymentFlow.toId) return showToast('Choose two different accounts');
+      }
+      if (step === 2 && paymentFlow.type === 'external') paymentFlow.fromId = $('#payment-external-from').value;
+      if (step === 3) {
+        const amount = Number($('#payment-amount').value);
+        const fromAccount = accounts.find(account => account.id === paymentFlow.fromId);
+        if (!Number.isFinite(amount) || amount <= 0) return showToast('Enter a valid amount greater than zero');
+        if (!fromAccount || amount > fromAccount.balance) return showToast('Amount exceeds the selected account balance');
+        paymentFlow.amount = amount.toFixed(2);
+      }
+      if (step === 4) paymentFlow.description = $('#payment-description').value.trim();
+      paymentFlow.step = step + 1;
+      renderPaymentTransfer();
+    });
+
+    const confirmButton = container.querySelector('#payment-confirm');
+    if (confirmButton) confirmButton.addEventListener('click', () => {
+      const fromAccount = accounts.find(account => account.id === paymentFlow.fromId);
+      const toAccount = paymentFlow.type === 'internal' ? accounts.find(account => account.id === paymentFlow.toId) : null;
+      const toRecipient = paymentFlow.type === 'external' ? state.paymentRecipients.find(item => item.id === paymentFlow.recipientId) : null;
+      if (blockOutgoingPayment('Account transfer', {
+        recipient: toAccount?.name || toRecipient?.name,
+        bankName: toRecipient?.bankName || 'Citizens Bank',
+        amount: Number(paymentFlow.amount),
+        description: paymentFlow.description
+      })) return;
+      confirmButton.disabled = true;
+      confirmButton.innerHTML = '<span class="payment-spinner" aria-hidden="true"></span> Processing request…';
+      window.setTimeout(() => {
+        const record = {
+          id: `demo-payment-${Date.now()}`,
+          reference: `DEMO-${Date.now()}`,
+          type: paymentFlow.type,
+          sender: fromAccount?.name || 'Account',
+          recipient: toAccount?.name || toRecipient?.name || 'Recipient',
+          bankName: toRecipient?.bankName || 'Citizens Bank',
+          accountLast4: toRecipient?.accountLast4 || toAccount?.shortName?.slice(-4) || '',
+          amount: Number(paymentFlow.amount),
+          description: paymentFlow.description,
+          createdAt: new Date().toISOString(),
+          status: 'Completed'
+        };
+        state.paymentHistory.unshift(record);
+        paymentFlow.completedRecord = record;
+        paymentFlow.step = 6;
+        saveState();
+        renderPaymentTransfer();
+      }, 650);
+    });
+
+    const newTransfer = container.querySelector('#payment-new-transfer');
+    if (newTransfer) newTransfer.addEventListener('click', () => {
+      paymentFlow = { step: 1, type: '', fromId: '', toId: '', recipientId: '', amount: '', description: '', completedRecord: null };
+      renderPaymentTransfer();
+    });
+    const historyButton = container.querySelector('#payment-view-history');
+    if (historyButton) historyButton.addEventListener('click', () => { activePayView = 'history'; renderPayView(); });
+  }
+
+  function renderPaymentHistory() {
+    const container = $('#pay-view-container');
+    const filters = ['All', 'Completed', 'Pending', 'Cancelled', 'Failed'];
+    const allRecords = [...state.paymentHistory, ...state.paymentRestriction.attempts];
+    const records = allRecords
+      .filter(record => paymentHistoryFilter === 'All' || record.status.toLowerCase() === paymentHistoryFilter.toLowerCase())
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    container.innerHTML = `
+      <div class="row-between" style="margin:8px 0 12px;">
+        <div><h2 style="font-size:1.08rem; font-weight:800;">Payment History</h2><p class="small muted">${allRecords.length} entries</p></div>
+        <button class="btn btn-soft btn-sm" id="btn-new-demo-payment">New transfer</button>
+      </div>
+      <div class="segmented" id="payment-history-filters" style="overflow-x:auto; scrollbar-width:none; margin-bottom:12px;">
+        ${filters.map(filter => `<button class="seg-btn ${paymentHistoryFilter === filter ? 'active' : ''}" data-history-filter="${filter}" style="flex:0 0 auto;">${filter}</button>`).join('')}
+      </div>
+      <div class="card" style="padding:0 14px;">
+        ${records.length ? records.map(record => `
+          <div class="payment-history-row">
+            <div class="row-between" style="gap:10px; align-items:flex-start;">
+              <div style="min-width:0;"><div style="font-weight:800; overflow-wrap:anywhere;">${escapePaymentText(record.recipient)}</div><div class="small muted">${escapePaymentText(record.bankName || 'Not specified')}${record.accountLast4 ? ` · ••${escapePaymentText(record.accountLast4)}` : ''}</div></div>
+              <strong class="tabular" style="white-space:nowrap;">${fmt(-Number(record.amount), true)}</strong>
+            </div>
+            <div class="row-between small muted" style="gap:8px; margin-top:9px; flex-wrap:wrap;">
+              <span>${new Date(record.createdAt).toLocaleString()}</span><span class="pill ${record.status === 'Completed' ? 'pill-green' : 'pill-amber'}">${escapePaymentText(record.status)}</span>
+            </div>
+            <div class="small muted" style="margin-top:7px; overflow-wrap:anywhere;">Ref: ${escapePaymentText(formatPaymentReference(record.reference))}${record.description ? ` · ${escapePaymentText(record.description)}` : ''}</div>
+          </div>
+        `).join('') : `<p class="small muted" style="padding:18px 4px; text-align:center;">No ${paymentHistoryFilter === 'All' ? '' : paymentHistoryFilter.toLowerCase() + ' '}payments yet.</p>`}
+      </div>
+    `;
+    container.querySelectorAll('[data-history-filter]').forEach(button => button.addEventListener('click', () => {
+      paymentHistoryFilter = button.dataset.historyFilter;
+      renderPaymentHistory();
+    }));
+    $('#btn-new-demo-payment').addEventListener('click', () => {
+      activePayView = 'transfer';
+      paymentFlow = { step: 1, type: '', fromId: '', toId: '', recipientId: '', amount: '', description: '', completedRecord: null };
+      renderPayView();
+    });
+  }
+
+  function renderPayView() {
+    $$('#pay-segment .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.payView === activePayView));
+    const container = $('#pay-view-container');
+
+    if (activePayView === 'transfer') {
+      renderPaymentTransfer();
+    }
+
+    else if (activePayView === 'history') renderPaymentHistory();
+
+    else if (activePayView === 'zelle') {
+      container.innerHTML = `
+        <div class="card" style="background:linear-gradient(135deg, #5213A8, #6D1ED4); color:#fff; border:none;">
+          <div class="row-between">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:800;">Send Money with Zelle®</h3>
+              <p style="opacity:0.85; font-size:0.82rem; margin-top:2px;">Typically arrives in minutes between enrolled users.</p>
+            </div>
+            <div style="width:42px; height:42px; border-radius:14px; background:rgba(255,255,255,0.18); display:grid; place-items:center; font-weight:900; font-size:1.25rem;">Z</div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="btn btn-sm" id="zelle-mode-send" style="flex:1; background:#fff; color:var(--zelle);">Send</button>
+            <button class="btn btn-sm" id="zelle-mode-req" style="flex:1; background:rgba(255,255,255,0.18); color:#fff;">Request</button>
+            <button class="btn btn-sm" id="zelle-mode-split" style="flex:1; background:rgba(255,255,255,0.18); color:#fff;">Split Bill</button>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top:16px;">
+          <span class="section-title">Select Recipient</span>
+          <button class="btn btn-soft btn-sm" id="btn-add-zelle">+ New</button>
+        </div>
+        <div style="display:flex; gap:12px; overflow-x:auto; padding-bottom:8px;">
+          ${state.zelleContacts.map((c, idx) => `
+            <button class="quick-action zelle-pick" data-z-id="${c.id}" style="min-width:78px;">
+              <div class="quick-action-circle ${idx === 0 ? 'zelle' : ''}" style="border-radius:50%; font-weight:800; font-size:0.95rem;">${c.initials}</div>
+              <span style="white-space:nowrap;">${c.name.split(' ')[0]}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="card" style="margin-top:8px;">
+          <div class="field"><label id="zelle-recipient-label">Recipient</label><input type="text" id="zelle-to" class="input" value="${state.zelleContacts[0].name} (${state.zelleContacts[0].handle})" /></div>
+          <div class="field"><label>Amount ($)</label><input type="number" step="0.01" inputmode="decimal" id="zelle-amt" class="input tabular" placeholder="0.00" style="font-size:1.35rem; font-weight:800;" /></div>
+          <div class="field"><label>Note</label><input type="text" id="zelle-note" class="input" placeholder="Dinner, concert tickets, rent..." /></div>
+          <button class="btn btn-zelle" id="btn-send-zelle">Send with Zelle®</button>
+        </div>
+      `;
+
+      let zelleMode = 'send';
+      const setZMode = (m) => {
+        zelleMode = m;
+        $('#btn-send-zelle').textContent = m === 'send' ? 'Send with Zelle®' : m === 'req' ? 'Request Money with Zelle®' : 'Send Split Request';
+      };
+      $('#zelle-mode-send').addEventListener('click', () => setZMode('send'));
+      $('#zelle-mode-req').addEventListener('click', () => setZMode('req'));
+      $('#zelle-mode-split').addEventListener('click', () => setZMode('split'));
+
+      $$('.zelle-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = state.zelleContacts.find(x => x.id === btn.dataset.zId);
+          if (zelleMode === 'send' && blockOutgoingPayment('Select Zelle recipient', { recipient: c.name, bankName: 'Zelle' })) return;
+          $('#zelle-to').value = `${c.name} (${c.handle})`;
+        });
+      });
+
+      $('#btn-add-zelle').addEventListener('click', () => {
+        openSheet(`
+          <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px;">Add Zelle® Recipient</h3>
+          <div class="field"><label>Full Name</label><input type="text" id="nz-name" class="input" placeholder="e.g. Samira Patel" /></div>
+          <div class="field"><label>U.S. Mobile or Email</label><input type="text" id="nz-handle" class="input" placeholder="samira@email.com" /></div>
+          <button class="btn btn-zelle" id="btn-save-nz">Save Recipient</button>
+        `);
+        $('#btn-save-nz').addEventListener('click', () => {
+          const n = $('#nz-name').value.trim();
+          const h = $('#nz-handle').value.trim();
+          if (zelleMode === 'send' && blockOutgoingPayment('Add Zelle recipient', { recipient: n || 'New recipient', bankName: 'Zelle' })) return;
+          if (!n || !h) return showToast('Enter name and email or phone');
+          const initials = n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          state.zelleContacts.unshift({ id: 'z' + Date.now(), name: n, handle: h, initials });
+          saveState();
+          closeSheet();
+          renderPayView();
+          showToast(`${n} added to Zelle® contacts`);
+        });
+      });
+
+      $('#btn-send-zelle').addEventListener('click', () => {
+        const amt = parseFloat($('#zelle-amt').value);
+        const to = $('#zelle-to').value.trim();
+        if (zelleMode === 'send' && blockOutgoingPayment('Zelle payment', { recipient: to, bankName: 'Zelle', amount: amt })) return;
+        if (!amt || amt <= 0) return showToast('Enter a valid amount');
+        const chk = state.accounts.find(a => a.id === 'chk-1');
+        if (zelleMode === 'send') {
+          if (chk.balance < amt) return showToast('Insufficient Checking balance');
+          chk.balance = +(chk.balance - amt).toFixed(2);
+          state.transactions.unshift({
+            id: 't' + Date.now(),
+            accountId: 'chk-1',
+            title: `Zelle® to ${to.split('(')[0].trim()}`,
+            category: 'Zelle',
+            date: todayStr(),
+            amount: -amt,
+            status: 'Completed'
+          });
+          saveState();
+          renderHome();
+          showToast(`Sent ${fmt(amt)} via Zelle®`);
+        } else {
+          showToast(`Zelle® ${zelleMode === 'req' ? 'request' : 'split'} for ${fmt(amt)} sent!`);
+        }
+        $('#zelle-amt').value = '';
+        $('#zelle-note').value = '';
+      });
+    }
+
+    else if (activePayView === 'billpay') {
+      container.innerHTML = `
+        <div class="row-between" style="margin-bottom:12px;">
+          <span class="section-title">Saved Billers</span>
+          <button class="btn btn-soft btn-sm" id="btn-add-biller">+ Add Company</button>
+        </div>
+        ${state.billers.map(b => `
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:800;">${b.name}</div>
+                <div class="small muted">Acct ${b.accountRef} · Due ${b.dueDate} ${b.autopay ? '· <strong style="color:var(--positive)">AutoPay</strong>' : ''}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="tabular" style="font-weight:800;">${fmt(b.amount)}</div>
+                <button class="btn btn-primary btn-sm pay-biller-btn" data-b-id="${b.id}" style="margin-top:6px;">Pay Now</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      $$('.pay-biller-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const b = state.billers.find(x => x.id === btn.dataset.bId);
+          if (blockOutgoingPayment('Bill payment', { recipient: b?.name, bankName: 'Citizens Bank', amount: b?.amount })) return;
+          const chk = state.accounts.find(a => a.id === 'chk-1');
+          if (chk.balance < b.amount) return showToast('Insufficient funds in Checking');
+          chk.balance = +(chk.balance - b.amount).toFixed(2);
+          state.transactions.unshift({
+            id: 't' + Date.now(),
+            accountId: 'chk-1',
+            title: `Bill Pay: ${b.name}`,
+            category: 'Bills',
+            date: todayStr(),
+            amount: -b.amount,
+            status: 'Completed'
+          });
+          saveState();
+          renderHome();
+          showToast(`Paid ${fmt(b.amount)} to ${b.name}`);
+        });
+      });
+
+      $('#btn-add-biller').addEventListener('click', () => {
+        openSheet(`
+          <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px;">Add New Biller</h3>
+          <div class="field"><label>Company Name</label><input type="text" id="nb-name" class="input" placeholder="e.g. National Grid Gas" /></div>
+          <div class="field"><label>Account Number</label><input type="text" id="nb-ref" class="input" placeholder="Last 4 digits" /></div>
+          <div class="field"><label>Amount Due ($)</label><input type="number" step="0.01" id="nb-amt" class="input tabular" placeholder="0.00" /></div>
+          <button class="btn btn-primary" id="btn-save-biller">Add & Save Biller</button>
+        `);
+        $('#btn-save-biller').addEventListener('click', () => {
+          const name = $('#nb-name').value.trim();
+          const ref = $('#nb-ref').value.trim() || '••0012';
+          const amt = parseFloat($('#nb-amt').value) || 50;
+          if (!name) return showToast('Enter company name');
+          state.billers.unshift({ id: 'b' + Date.now(), name, accountRef: ref, dueDate: 'Dec 20', amount: amt, autopay: false });
+          saveState();
+          closeSheet();
+          renderPayView();
+          showToast(`${name} added to Bill Pay`);
+        });
+      });
+    }
+
+    else if (activePayView === 'switch') {
+      container.innerHTML = `
+        <div class="card" style="background:linear-gradient(135deg, var(--surface) 0%, var(--mint-soft) 100%); margin-bottom:14px;">
+          <div class="row-between">
+            <div>
+              <span class="pill pill-green">OPEN FINANCE HUB</span>
+              <h3 style="font-size:1.05rem; font-weight:800; margin-top:6px;">Update Direct Deposit & Cards</h3>
+              <p class="small muted" style="margin-top:2px;">Switch saved payment methods across 70+ merchants in one tap.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-open-dd-hub">Direct Deposit</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <input type="search" id="merchant-search" class="input" placeholder="Search Netflix, Spotify, Amazon..." />
+        </div>
+        <div id="merchant-list"></div>
+      `;
+
+      const renderMerchants = (q = '') => {
+        const list = state.merchants.filter(m => m.name.toLowerCase().includes(q.toLowerCase()));
+        $('#merchant-list').innerHTML = list.map(m => {
+          const isCitizens = m.linked.includes('Citizens');
+          return `
+            <div class="card" style="padding:14px;">
+              <div class="row-between">
+                <div>
+                  <div style="font-weight:800;">${m.name}</div>
+                  <div class="small muted">${m.category} · ${m.linked}</div>
+                </div>
+                ${isCitizens
+                  ? `<span class="pill pill-green">Citizens Linked</span>`
+                  : `<button class="btn btn-soft btn-sm switch-merch-btn" data-m-id="${m.id}">Switch to Citizens</button>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+      renderMerchants();
+
+      $('#merchant-search').addEventListener('input', (e) => renderMerchants(e.target.value));
+      $('#merchant-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.switch-merch-btn');
+        if (!btn) return;
+        const m = state.merchants.find(x => x.id === btn.dataset.mId);
+        m.linked = 'Citizens Cash Back ••3317';
+        saveState();
+        renderMerchants($('#merchant-search').value);
+        showToast(`${m.name} updated to Citizens Cash Back ••3317`);
+      });
+      $('#btn-open-dd-hub').addEventListener('click', openDirectDepositSheet);
+    }
+  }
+
+  $('#btn-qr-zelle').addEventListener('click', () => {
+    openSheet(`
+      <div style="text-align:center; padding:8px 0;">
+        <span class="pill pill-zelle">Zelle® QR Code</span>
+        <h3 style="margin-top:10px; font-weight:800;">${escapePaymentText(state.profile.fullName)}</h3>
+        <p class="muted">${escapePaymentText(state.profile.email)}</p>
+        <div style="width:184px; height:184px; margin:16px auto; background:#fff; padding:14px; border-radius:20px; border:1px solid var(--border); display:grid; place-items:center;">
+          <svg viewBox="0 0 100 100" width="150" height="150">
+            <rect width="100" height="100" fill="#fff"/>
+            <rect x="8" y="8" width="26" height="26" rx="4" fill="#6D1ED4"/><rect x="14" y="14" width="14" height="14" fill="#fff"/><rect x="18" y="18" width="6" height="6" fill="#6D1ED4"/>
+            <rect x="66" y="8" width="26" height="26" rx="4" fill="#6D1ED4"/><rect x="72" y="14" width="14" height="14" fill="#fff"/><rect x="76" y="18" width="6" height="6" fill="#6D1ED4"/>
+            <rect x="8" y="66" width="26" height="26" rx="4" fill="#6D1ED4"/><rect x="14" y="72" width="14" height="14" fill="#fff"/><rect x="18" y="76" width="6" height="6" fill="#6D1ED4"/>
+            <rect x="42" y="12" width="6" height="6" fill="#111"/><rect x="52" y="18" width="8" height="8" fill="#111"/>
+            <rect x="40" y="40" width="20" height="20" rx="5" fill="#6D1ED4"/>
+            <text x="50" y="54" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">Z</text>
+            <rect x="14" y="44" width="16" height="6" fill="#111"/><rect x="68" y="46" width="20" height="6" fill="#111"/>
+            <rect x="46" y="70" width="10" height="18" fill="#111"/><rect x="68" y="68" width="20" height="20" rx="3" fill="#111"/>
+          </svg>
+        </div>
+        <button class="btn btn-zelle" onclick="document.getElementById('sheet-backdrop').click()">Done</button>
+      </div>
+    `);
+  });
+
+  function openDirectDepositSheet() {
+    openSheet(`
+      <h3 style="font-size:1.2rem; font-weight:800;">Direct Deposit Setup</h3>
+      <p class="muted" style="margin-top:4px;">Sample banking details. Do not use for payments.</p>
+      <div class="card" style="background:var(--surface-2); margin:14px 0;">
+        <div class="row-between" style="margin-bottom:10px;"><span class="muted">Bank Name</span><strong>Citizens Bank</strong></div>
+        <div class="row-between" style="margin-bottom:10px;"><span class="muted">Routing Number</span><strong class="tabular">011500120</strong></div>
+        <div class="row-between" style="margin-bottom:10px;"><span class="muted">Account Number</span><strong class="tabular">409100824829</strong></div>
+        <div class="row-between"><span class="muted">Account Type</span><strong>Checking</strong></div>
+      </div>
+      <div class="field"><label>Employer Name (Optional)</label><input type="text" id="dd-emp" class="input" placeholder="e.g. Horizon Tech Inc." /></div>
+      <button class="btn btn-primary" id="btn-copy-dd">Copy Routing & Account Info</button>
+    `);
+    $('#btn-copy-dd').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText('Citizens Bank | Sample Routing: 011500120 | Sample Account: 409100824829'); } catch {}
+      closeSheet();
+      showToast('Direct deposit details copied!');
+    });
+  }
+
+  /* =========================================================
+     MOBILE CHECK DEPOSIT TAB
+  ========================================================= */
+  let checkFrontOk = false;
+  let checkBackOk = false;
+
+  function renderDepositTab() {
+    const chkAccounts = state.accounts.filter(a => a.type === 'checking' || a.type === 'savings');
+    $('#dep-account').innerHTML = chkAccounts.map(a => `<option value="${a.id}">${a.shortName} (${fmt(a.balance)})</option>`).join('');
+    $('#deposit-limit-label').textContent = `${fmt(state.depositLimitRemaining)} / $5,000.00`;
+    $('#deposit-limit-bar').style.width = Math.max(0, (state.depositLimitRemaining / 5000) * 100) + '%';
+
+    $('#recent-deposits-list').innerHTML = state.depositsHistory.map(d => `
+      <div class="tx-row">
+        <div>
+          <div style="font-weight:700;">Mobile Check Deposit</div>
+          <div class="small muted">${d.account} · ${d.date}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="tabular" style="font-weight:800; color:var(--positive);">+${fmt(d.amount)}</div>
+          <span class="pill pill-green">${d.status}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markCheckSide(side) {
+    if (side === 'front') {
+      checkFrontOk = true;
+      $('#check-front-zone').classList.add('captured');
+      $('#front-status').textContent = 'Front Captured ✓';
+    } else {
+      checkBackOk = true;
+      $('#check-back-zone').classList.add('captured');
+      $('#back-status').textContent = 'Back Captured ✓';
+    }
+  }
+
+  $('#check-front-zone').addEventListener('click', () => $('#check-front-input').click());
+  $('#check-back-zone').addEventListener('click', () => $('#check-back-input').click());
+  $('#check-front-input').addEventListener('change', (e) => { if (e.target.files.length) markCheckSide('front'); });
+  $('#check-back-input').addEventListener('change', (e) => { if (e.target.files.length) markCheckSide('back'); });
+  $('#btn-sim-check').addEventListener('click', () => {
+    markCheckSide('front');
+    markCheckSide('back');
+    showToast('Front & back check images captured');
+  });
+
+  $('#btn-submit-deposit').addEventListener('click', () => {
+    const amt = parseFloat($('#dep-amount').value);
+    const accId = $('#dep-account').value;
+    if (!amt || amt <= 0) return showToast('Enter check amount');
+    if (amt > state.depositLimitRemaining) return showToast('Exceeds remaining daily deposit limit');
+    if (!checkFrontOk || !checkBackOk) return showToast('Capture front and back of check first');
+    if (!$('#dep-endorse').checked) return showToast('Confirm check endorsement checkbox');
+
+    const acc = state.accounts.find(a => a.id === accId);
+    acc.balance = +(acc.balance + amt).toFixed(2);
+    state.depositLimitRemaining = +(state.depositLimitRemaining - amt).toFixed(2);
+    state.depositsHistory.unshift({ id: 'd' + Date.now(), amount: amt, account: acc.shortName, date: todayStr(), status: 'Instant Credit' });
+    state.transactions.unshift({ id: 't' + Date.now(), accountId: acc.id, title: 'Mobile Check Deposit', category: 'Deposit', date: todayStr(), amount: amt, status: 'Completed' });
+
+    $('#dep-amount').value = '';
+    $('#dep-endorse').checked = false;
+    checkFrontOk = false;
+    checkBackOk = false;
+    $('#check-front-zone').classList.remove('captured');
+    $('#check-back-zone').classList.remove('captured');
+    $('#front-status').textContent = 'Front of Check';
+    $('#back-status').textContent = 'Back of Check';
+
+    saveState();
+    renderHome();
+    renderDepositTab();
+    showToast(`Deposited ${fmt(amt)} into ${acc.shortName}`);
+  });
+
+  /* =========================================================
+     CARDS & SECURITY TAB
+  ========================================================= */
+  let revealedCardIds = new Set();
+  let flippedCardIds = new Set();
+
+  function renderCardsTab() {
+    const container = $('#cards-container');
+    container.innerHTML = state.cards.map(c => {
+      const revealed = revealedCardIds.has(c.id);
+      const flipped = flippedCardIds.has(c.id);
+      return `
+        <div class="bank-card-flip ${flipped ? 'is-flipped' : ''}" data-card-flip-id="${c.id}" tabindex="0" role="group" aria-keyshortcuts="Enter Space" aria-label="${c.title}; activate to flip card">
+          <div class="bank-card-flipper">
+            <div class="bank-card ${c.type} ${c.frozen ? 'frozen' : ''} card-face card-face-front" aria-hidden="${flipped}">
+              ${c.frozen ? '<div class="frozen-overlay">CARD FROZEN</div>' : ''}
+              <div class="row-between">
+                <span style="font-weight:800; font-size:0.95rem;">${c.title}</span>
+                <span style="font-weight:800; opacity:0.9;">Citizens Bank</span>
+              </div>
+              <div style="margin:22px 0 12px;">
+                <div class="tabular" style="font-size:1.25rem; font-weight:700; letter-spacing:0.08em;">
+                  ${revealed ? c.fullNumber : `••••  ••••  ••••  ${c.last4}`}
+                </div>
+              </div>
+              <div class="row-between" style="font-size:0.82rem;">
+                <div>
+                  <span style="opacity:0.75;">EXP</span> <strong>${revealed ? c.exp : '••/••'}</strong>
+                  <span style="opacity:0.75; margin-left:12px;">CVV</span> <strong>${revealed ? c.cvv : '•••'}</strong>
+                </div>
+                <button class="btn btn-sm toggle-card-reveal" data-c-id="${c.id}" style="background:rgba(255,255,255,0.2); color:#fff; position:relative; z-index:2;">
+                  ${revealed ? 'Hide' : 'Reveal Details'}
+                </button>
+              </div>
+            </div>
+            <div class="bank-card ${c.type} ${c.frozen ? 'frozen' : ''} card-face card-face-back" aria-hidden="${!flipped}">
+              <div class="card-magnetic-stripe"></div>
+              <div class="card-back-signature-row">
+                <div class="card-signature-panel">AUTHORIZED SIGNATURE</div>
+                <div class="card-cvv-panel">CVV<span class="card-cvv-mask">•••</span></div>
+              </div>
+              <div class="card-back-note">NOT VALID FOR PAYMENT</div>
+              <div class="card-back-footer">
+                <span>${escapePaymentText(state.profile.fullName.toUpperCase())}</span>
+                <span class="card-network-mark">${c.type === 'debit' ? '<span class="mastercard-mark" aria-hidden="true"></span><span>Mastercard</span>' : '<span>VISA</span>'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="row-between" style="padding-bottom:12px; border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-weight:700;">Freeze Card</div>
+              <div class="small muted">Temporarily block purchases & ATM withdrawals</div>
+            </div>
+            <button class="switch ${c.frozen ? 'on' : ''} card-freeze-sw" data-c-id="${c.id}" aria-label="Freeze card"></button>
+          </div>
+
+          <div class="row-between" style="padding:12px 0; border-bottom:1px solid var(--border);">
+            <div><div style="font-weight:700;">Online & App Purchases</div></div>
+            <button class="switch ${c.controls.online ? 'on' : ''} card-ctrl-sw" data-c-id="${c.id}" data-ctrl="online"></button>
+          </div>
+
+          <div class="row-between" style="padding:12px 0; border-bottom:1px solid var(--border);">
+            <div><div style="font-weight:700;">International Usage</div></div>
+            <button class="switch ${c.controls.international ? 'on' : ''} card-ctrl-sw" data-c-id="${c.id}" data-ctrl="international"></button>
+          </div>
+
+          <div style="padding:12px 0;">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span style="font-weight:700;">Daily Spend Limit</span>
+              <strong class="tabular">${fmt(c.spendLimit)}</strong>
+            </div>
+            <input type="range" min="500" max="15000" step="250" value="${c.spendLimit}" class="card-limit-slider" data-c-id="${c.id}" style="width:100%; accent-color:var(--brand);" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+            <button class="btn btn-soft btn-sm add-wallet-btn" data-c-id="${c.id}">Add to Wallet</button>
+            <button class="btn btn-outline btn-sm travel-notice-btn" data-c-id="${c.id}">Travel Notice</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.bank-card-flip').forEach(card => {
+      const flip = () => {
+        const id = card.dataset.cardFlipId;
+        const isFlipped = !flippedCardIds.has(id);
+        if (isFlipped) flippedCardIds.add(id);
+        else flippedCardIds.delete(id);
+        card.classList.toggle('is-flipped', isFlipped);
+        card.querySelector('.card-face-front').setAttribute('aria-hidden', String(isFlipped));
+        card.querySelector('.card-face-back').setAttribute('aria-hidden', String(!isFlipped));
+        card.setAttribute('aria-label', `${state.cards.find(item => item.id === id).title}; ${isFlipped ? 'back' : 'front'} of card`);
+      };
+      card.addEventListener('click', (e) => {
+        if (!e.target.closest('button, input, select, a')) flip();
+      });
+      card.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === card) {
+          e.preventDefault();
+          flip();
+        }
+      });
+    });
+
+    $$('.toggle-card-reveal').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.cId;
+      revealedCardIds.has(id) ? revealedCardIds.delete(id) : revealedCardIds.add(id);
+      renderCardsTab();
+    }));
+
+    $$('.card-freeze-sw').forEach(sw => sw.addEventListener('click', () => {
+      const card = state.cards.find(x => x.id === sw.dataset.cId);
+      card.frozen = !card.frozen;
+      saveState();
+      renderCardsTab();
+      showToast(card.frozen ? `${card.title} frozen` : `${card.title} unfrozen`);
+    }));
+
+    $$('.card-ctrl-sw').forEach(sw => sw.addEventListener('click', () => {
+      const card = state.cards.find(x => x.id === sw.dataset.cId);
+      const ctrl = sw.dataset.ctrl;
+      card.controls[ctrl] = !card.controls[ctrl];
+      saveState();
+      renderCardsTab();
+    }));
+
+    $$('.card-limit-slider').forEach(sl => sl.addEventListener('change', () => {
+      const card = state.cards.find(x => x.id === sl.dataset.cId);
+      card.spendLimit = Number(sl.value);
+      saveState();
+      renderCardsTab();
+      showToast(`Spend limit updated to ${fmt(card.spendLimit)}`);
+    }));
+
+    $$('.add-wallet-btn').forEach(b => b.addEventListener('click', () => showToast('Added to Apple Pay / Google Wallet')));
+    $$('.travel-notice-btn').forEach(b => b.addEventListener('click', () => {
+      openSheet(`
+        <h3 style="font-weight:800; margin-bottom:10px;">Set Travel Notice</h3>
+        <div class="field"><label>Destination Country / Region</label><input type="text" id="trv-dest" class="input" placeholder="e.g. United Kingdom, Ghana, Portugal" /></div>
+        <div class="field"><label>Return Date</label><input type="date" id="trv-date" class="input" /></div>
+        <button class="btn btn-primary" id="btn-save-travel">Activate Travel Notice</button>
+      `);
+      $('#btn-save-travel').addEventListener('click', () => {
+        const dest = $('#trv-dest').value.trim() || 'International';
+        closeSheet();
+        showToast(`Travel notice active for ${dest}`);
+      });
+    }));
+  }
+
+  $('#btn-open-security-center').addEventListener('click', openSecurityCenter);
+
+  function openSecurityCenter() {
+    pushSubscreen('Security Center', `
+      <div class="card" style="background:linear-gradient(135deg, #005130, #007748); color:#fff; border:none;">
+        <span class="pill" style="background:rgba(255,255,255,0.2); color:#fff;">ALL CHECKS PASSED</span>
+        <h3 style="font-size:1.25rem; font-weight:800; margin-top:10px;">Security Overview</h3>
+        <p style="opacity:0.88; margin-top:4px;">Zero liability protection against unauthorized online or mobile transactions.</p>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div><div style="font-weight:700;">Face ID / Biometric Sign-In</div><div class="small muted">Active on this device</div></div>
+          <span class="pill pill-green">Enabled</span>
+        </div>
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div><div style="font-weight:700;">Two-Factor Authentication (2FA)</div><div class="small muted">SMS & Push Prompt</div></div>
+          <span class="pill pill-green">Active</span>
+        </div>
+        <div class="row-between" style="padding:10px 0;">
+          <div><div style="font-weight:700;">Active Sessions</div><div class="small muted">1 mobile device signed in</div></div>
+          <button class="btn btn-soft btn-sm" onclick="document.querySelector('.sub-back').click()">Manage</button>
+        </div>
+      </div>
+    `);
+  }
+
+  /* =========================================================
+     PLAN & GROW TAB (SAVINGS TRACKER + CREDIT SCORE + INSIGHTS)
+  ========================================================= */
+  function renderPlanTab() {
+    const container = $('#plan-container');
+    container.innerHTML = `
+      <div class="card pressable" id="plan-credit-card" style="cursor:pointer; margin-bottom:14px;">
+        <div class="row-between">
+          <div>
+            <span class="small muted" style="font-weight:700;">CREDIT SCORE AT A GLANCE</span>
+            <div style="display:flex; align-items:baseline; gap:10px; margin-top:4px;">
+              <span class="tabular" style="font-size:2.1rem; font-weight:800; color:var(--positive);">${state.creditScore}</span>
+              <span class="pill pill-green">Very Good</span>
+            </div>
+            <p class="small muted">Tap to open Score Simulator & factors</p>
+          </div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="section-header"><span class="section-title">Citizens Savings Tracker®</span></div>
+      ${state.goals.map(g => {
+        const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+        return `
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:800; font-size:1.02rem;">${g.title}</div>
+                <div class="small muted">Target: ${g.targetDate}</div>
+              </div>
+              <span class="pill pill-green tabular">${pct}%</span>
+            </div>
+            <div class="progress-track" style="margin:12px 0 8px;">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="row-between">
+              <span class="small tabular"><strong>${fmt(g.current)}</strong> of ${fmt(g.target)}</span>
+              <button class="btn btn-soft btn-sm boost-goal-btn" data-g-id="${g.id}">+ Add $100</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+
+      <div class="section-header" style="margin-top:18px;"><span class="section-title">Monthly Spending Insights</span></div>
+      <div class="card">
+        ${[
+          { label: 'Housing & Bills', amt: 2364.59, pct: 68 },
+          { label: 'Groceries & Dining', amt: 412.30, pct: 28 },
+          { label: 'Shopping & Subscriptions', amt: 264.49, pct: 18 }
+        ].map(cat => `
+          <div style="margin-bottom:12px;">
+            <div class="row-between small" style="margin-bottom:5px;">
+              <strong>${cat.label}</strong>
+              <span class="tabular">${fmt(cat.amt)}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${cat.pct}%;"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    $('#plan-credit-card').addEventListener('click', openCreditScoreScreen);
+
+    $$('.boost-goal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = state.goals.find(x => x.id === btn.dataset.gId);
+        const chk = state.accounts.find(a => a.id === 'chk-1');
+        if (blockOutgoingPayment('Savings goal contribution', { recipient: g.title, bankName: 'Citizens Bank', amount: 100, description: 'Savings goal contribution' })) return;
+        if (chk.balance < 100) return showToast('Insufficient balance in Checking');
+        chk.balance = +(chk.balance - 100).toFixed(2);
+        g.current = +(g.current + 100).toFixed(2);
+        state.transactions.unshift({ id: 't' + Date.now(), accountId: 'chk-1', title: `Savings Goal: ${g.title}`, category: 'Transfer', date: todayStr(), amount: -100, status: 'Completed' });
+        saveState();
+        renderHome();
+        renderPlanTab();
+        showToast(`Added $100.00 to ${g.title}`);
+      });
+    });
+  }
+
+  $('#btn-new-goal').addEventListener('click', () => {
+    openSheet(`
+      <h3 style="font-weight:800; margin-bottom:12px;">Create Savings Goal</h3>
+      <div class="field"><label>Goal Name</label><input type="text" id="ng-title" class="input" placeholder="e.g. Emergency Reserve" /></div>
+      <div class="field"><label>Target Amount ($)</label><input type="number" id="ng-target" class="input tabular" placeholder="5000" /></div>
+      <div class="field"><label>Target Date</label><input type="text" id="ng-date" class="input" value="Dec 2027" /></div>
+      <button class="btn btn-primary" id="btn-save-goal">Create Goal</button>
+    `);
+    $('#btn-save-goal').addEventListener('click', () => {
+      const title = $('#ng-title').value.trim();
+      const target = parseFloat($('#ng-target').value);
+      const targetDate = $('#ng-date').value.trim() || 'Dec 2027';
+      if (!title || !target) return showToast('Enter goal title and target amount');
+      state.goals.unshift({ id: 'g' + Date.now(), title, current: 0, target, targetDate });
+      saveState();
+      closeSheet();
+      renderHome();
+      renderPlanTab();
+      showToast(`Goal "${title}" created!`);
+    });
+  });
+
+  function openCreditScoreScreen() {
+    const sub = pushSubscreen('Credit Score at a Glance', `
+      <div class="card" style="text-align:center;">
+        <span class="pill pill-green">VantageScore® 3.0</span>
+        <div class="tabular" id="sim-score-display" style="font-size:3.1rem; font-weight:900; color:var(--positive); margin:10px 0 2px;">${state.creditScore}</div>
+        <p class="muted">Out of 850 · Very Good Standing</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <h3 style="font-weight:800; font-size:1rem;">Interactive Score Simulator</h3>
+        <p class="small muted" style="margin:4px 0 12px;">See how paying down your Cash Back Plus® card balance impacts your score.</p>
+        <div class="row-between small" style="margin-bottom:6px;">
+          <span>Pay down card debt:</span>
+          <strong class="tabular" id="sim-pay-val">$0</strong>
+        </div>
+        <input type="range" min="0" max="1245" step="50" value="0" id="sim-slider" style="width:100%; accent-color:var(--brand);" />
+      </div>
+
+      <div class="section-header" style="margin-top:16px;"><span class="section-title">Key Credit Factors</span></div>
+      <div class="card">
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);"><span>Payment History</span><span class="pill pill-green">100% On-Time</span></div>
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);"><span>Credit Utilization</span><span class="pill pill-green">10% (Excellent)</span></div>
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);"><span>Credit Age</span><strong>6 yrs, 4 mos</strong></div>
+        <div class="row-between" style="padding:10px 0;"><span>Hard Inquiries</span><strong>1</strong></div>
+      </div>
+    `);
+
+    sub.querySelector('#sim-slider').addEventListener('input', (e) => {
+      const pay = Number(e.target.value);
+      sub.querySelector('#sim-pay-val').textContent = `$${pay}`;
+      const boost = Math.round((pay / 1245) * 18);
+      sub.querySelector('#sim-score-display').textContent = state.creditScore + boost;
+    });
+  }
+
+  /* =========================================================
+     WiZi AI DIGITAL ASSISTANT
+  ========================================================= */
+  function openWiziAssistant() {
+    const sub = pushSubscreen('WiZi · AI Assistant', `
+      <div id="wizi-chat-log" style="display:flex; flex-direction:column; min-height:60vh; padding-bottom:12px;">
+        <div class="chat-bubble bot">
+          Hi ${escapePaymentText(state.profile.fullName.split(/\s+/)[0] || 'there')}! I'm <strong>WiZi</strong>, your Citizens Bank assistant. Ask me about your balances, recent spending, routing number, or card freeze status.
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; overflow-x:auto; padding:8px 0 12px; scrollbar-width:none;">
+        <button class="btn btn-soft btn-sm wizi-chip" style="white-space:nowrap;">What's my checking balance?</button>
+        <button class="btn btn-soft btn-sm wizi-chip" style="white-space:nowrap;">Routing number?</button>
+        <button class="btn btn-soft btn-sm wizi-chip" style="white-space:nowrap;">Freeze my debit card</button>
+        <button class="btn btn-soft btn-sm wizi-chip" style="white-space:nowrap;">Credit score?</button>
+      </div>
+
+      <div style="display:flex; gap:8px; position:sticky; bottom:0; background:var(--bg); padding-top:6px;">
+        <input type="text" id="wizi-input" class="input" placeholder="Ask WiZi anything..." />
+        <button class="btn btn-primary btn-sm" id="wizi-send" style="padding:0 18px;">Send</button>
+      </div>
+    `);
+
+    const log = sub.querySelector('#wizi-chat-log');
+    const input = sub.querySelector('#wizi-input');
+
+    const reply = (q) => {
+      const text = q.toLowerCase();
+      const chk = state.accounts.find(a => a.id === 'chk-1');
+      const sav = state.accounts.find(a => a.id === 'sav-1');
+      const debit = state.cards.find(c => c.id === 'card-debit');
+
+      if (text.includes('balance') || text.includes('checking') || text.includes('savings')) {
+        return `Your <strong>Checking ••4829</strong> balance is <strong>${fmt(chk.balance)}</strong> and <strong>Quest® Savings</strong> is <strong>${fmt(sav.balance)}</strong>.`;
+      }
+      if (text.includes('routing') || text.includes('account number')) {
+        return `Citizens Bank Routing Number: <strong>011500120</strong>. Checking Account: <strong>•••• 4829</strong> (sample data only).`;
+      }
+      if (text.includes('freeze')) {
+        debit.frozen = true;
+        saveState();
+        return `The card is marked <strong>frozen</strong> locally. No bank was contacted and no real card status changed.`;
+      }
+      if (text.includes('credit')) {
+        return `Your current VantageScore® is <strong>${state.creditScore}</strong> (+6 pts this month). Utilization is a healthy 10%.`;
+      }
+      if (text.includes('zelle')) {
+        return `You can send or request money in seconds from the <strong>Pay → Zelle®</strong> tab or tap any transaction to split a bill.`;
+      }
+      return `I checked your Citizens Bank profile! Your total cash across Checking & Savings is <strong>${fmt(chk.balance + sav.balance)}</strong>. This is sample data only.`;
+    };
+
+    const sendMsg = (msgText) => {
+      const q = (msgText || input.value).trim();
+      if (!q) return;
+      input.value = '';
+      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble user">${escapePaymentText(q)}</div>`);
+      setTimeout(() => {
+        log.insertAdjacentHTML('beforeend', `<div class="chat-bubble bot">${reply(q)}</div>`);
+        sub.querySelector('.subscreen-body').scrollTop = sub.querySelector('.subscreen-body').scrollHeight;
+      }, 320);
+    };
+
+    sub.querySelector('#wizi-send').addEventListener('click', () => sendMsg());
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsg(); });
+    sub.querySelectorAll('.wizi-chip').forEach(ch => ch.addEventListener('click', () => sendMsg(ch.textContent)));
+  }
+
+  $('#btn-open-wizi-top').addEventListener('click', openWiziAssistant);
+  $('#btn-quick-wizi').addEventListener('click', openWiziAssistant);
+
+  /* =========================================================
+     NOTIFICATIONS, DOCUMENT CENTER & SETTINGS
+  ========================================================= */
+  $('#btn-alerts').addEventListener('click', () => {
+    const body = state.notifications.length
+      ? state.notifications.map(n => `
+          <div class="card" style="background:var(--surface-2); border-left:3px solid var(--warning); margin-bottom:12px;">
+            <div class="row-between" style="gap:10px; align-items:flex-start;">
+              <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                <span class="acct-icon" style="width:34px; height:34px; flex:none; color:var(--warning);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                </span>
+                <strong style="font-size:0.96rem;">${n.title}</strong>
+              </div>
+              ${n.status ? `<span class="pill pill-amber">${n.status}</span>` : ''}
+            </div>
+            ${n.amount ? `<div class="row-between small" style="margin:10px 0 6px;"><span class="muted">Amount</span><strong class="tabular">${fmt(n.amount)}</strong></div>` : ''}
+            <p style="margin:10px 0 6px;">${n.body}</p>
+            <span class="small muted">${n.time}</span>
+          </div>
+        `).join('')
+      : '<p class="muted" style="text-align:center; padding:24px 12px;">No transaction notifications.</p>';
+    pushSubscreen('Notifications', `
+      <div class="section-header"><span class="section-title">Transaction updates</span></div>
+      ${body}
+    `);
+  });
+
+  function openDocumentCenter() {
+    openSheet(`
+      <h3 style="font-weight:800; margin-bottom:4px;">Document Center</h3>
+      <p class="muted" style="margin-bottom:14px;">Paperless statements & tax forms</p>
+      ${[
+        { title: 'November 2026 Checking Statement', meta: 'PDF · 248 KB' },
+        { title: 'November 2026 Quest Savings Statement', meta: 'PDF · 192 KB' },
+        { title: '2025 Form 1099-INT Tax Document', meta: 'PDF · 115 KB' }
+      ].map(doc => `
+        <div class="card" style="background:var(--surface-2); margin-bottom:10px;">
+          <div class="row-between">
+            <div><div style="font-weight:700;">${doc.title}</div><div class="small muted">${doc.meta}</div></div>
+            <button class="btn btn-soft btn-sm doc-dl-btn">View</button>
+          </div>
+        </div>
+      `).join('')}
+    `);
+    $$('.doc-dl-btn').forEach(b => b.addEventListener('click', () => showToast('Opening encrypted PDF statement...')));
+  }
+
+  $('#btn-settings').addEventListener('click', () => {
+    const sub = pushSubscreen('Settings & Preferences', `
+      <div class="card" style="margin-bottom:14px;">
+        <div style="font-weight:800; font-size:1.05rem;">${escapePaymentText(state.profile.fullName)}</div>
+        <div class="small muted">${escapePaymentText(state.profile.email)}</div>
+      </div>
+
+      <p class="small muted" style="margin:0 2px 14px;">Citizens Bank is a prototype banking interface. Banking data is simulated.</p>
+
+      <div class="section-header"><span class="section-title">Appearance & Accessibility</span></div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div><div style="font-weight:700;">Dark Mode</div><div class="small muted">Switch light or dark interface</div></div>
+          <button class="switch ${state.theme === 'dark' ? 'on' : ''}" id="set-theme-sw"></button>
+        </div>
+        <div style="padding:12px 0;">
+          <div style="font-weight:700; margin-bottom:8px;">Adjustable Text Size</div>
+          <div class="segmented" id="set-font-seg">
+            <button class="seg-btn ${state.fontSize === 'normal' ? 'active' : ''}" data-fs="normal">Default</button>
+            <button class="seg-btn ${state.fontSize === 'large' ? 'active' : ''}" data-fs="large">Large</button>
+            <button class="seg-btn ${state.fontSize === 'xlarge' ? 'active' : ''}" data-fs="xlarge">Extra Large</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><span class="section-title">Alerts & Documents</span></div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <span>Low Balance Alert (&lt; $250)</span>
+          <button class="switch ${state.alertsSettings.lowBalance ? 'on' : ''} alert-sw" data-ak="lowBalance"></button>
+        </div>
+        <div class="row-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <span>Large Purchase Push Alerts</span>
+          <button class="switch ${state.alertsSettings.largePurchase ? 'on' : ''} alert-sw" data-ak="largePurchase"></button>
+        </div>
+        <div class="row-between" style="padding:10px 0;">
+          <span>Paperless Document Center</span>
+          <button class="btn btn-soft btn-sm" id="set-docs-btn">Open</button>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" id="btn-reset-demo" style="margin-bottom:10px;">Reset Balances</button>
+      <button class="btn btn-danger-soft" id="btn-signout">Sign Out & Lock App</button>
+    `);
+
+    sub.querySelector('#set-theme-sw').addEventListener('click', (e) => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      e.currentTarget.classList.toggle('on', state.theme === 'dark');
+      applyThemeAndFont();
+      saveState();
+    });
+
+    sub.querySelector('#set-font-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.fontSize = btn.dataset.fs;
+      sub.querySelectorAll('#set-font-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.fs === state.fontSize));
+      applyThemeAndFont();
+      saveState();
+    });
+
+    sub.querySelectorAll('.alert-sw').forEach(sw => sw.addEventListener('click', () => {
+      const k = sw.dataset.ak;
+      state.alertsSettings[k] = !state.alertsSettings[k];
+      sw.classList.toggle('on', state.alertsSettings[k]);
+      saveState();
+    }));
+
+    sub.querySelector('#set-docs-btn').addEventListener('click', openDocumentCenter);
+
+    sub.querySelector('#btn-reset-demo').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      applyThemeAndFont();
+      renderHome();
+      popSubscreen(sub);
+      showToast('Balances restored');
+    });
+
+    sub.querySelector('#btn-signout').addEventListener('click', () => {
+      popSubscreen(sub);
+      lockApp();
+    });
+  });
+
+  /* =========================================================
+     PWA SERVICE WORKER REGISTRATION & INITIALIZATION
+  ========================================================= */
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  applyThemeAndFont();
+  setGreeting();
+  renderHome();
+  void restoreSupabaseSession();
+
+  window.addEventListener('load', () => {
+    setTimeout(() => $('#splash-screen').classList.add('hide'), 800);
+  });
+})();
+</script>
+</body>
+</html>
+
+2. manifest.json
+
+{
+  "name": "Citizens Bank",
+  "short_name": "Citizens Bank",
+  "description": "Mobile banking interface.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#006B41",
+  "theme_color": "#006B41",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23006B41'/%3E%3Cpath d='M44 64l24 68h14l14-42 14 42h14l24-68h-18l-14 44-14-44H84L70 108 56 64H44z' fill='%23fff'/%3E%3Ccircle cx='144' cy='52' r='10' fill='%2334D399'/%3E%3C/svg%3E",
+      "sizes": "192x
